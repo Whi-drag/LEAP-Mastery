@@ -1,0 +1,6897 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Vocabulary Progress</title>
+
+
+<style>
+
+
+*{
+    box-sizing:border-box;
+}
+
+
+body{
+
+    margin:0;
+
+    padding:20px;
+
+    font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+
+    background:#f5f7fb;
+
+    color:#333;
+
+}
+
+
+header{
+
+    text-align:center;
+
+    margin:10px 0 24px;
+
+}
+
+header h1{
+
+    margin:0;
+
+    font-size:34px;
+
+    font-weight:800;
+
+    letter-spacing:1px;
+
+    color:#2c3e50;
+
+}
+
+header p{
+
+    margin:8px 0 0;
+
+    font-size:15px;
+
+    color:#6b7280;
+
+    letter-spacing:.5px;
+
+}
+
+
+#progress{
+
+    text-align:center;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.search{
+
+    text-align:center;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.search input{
+
+    width:130px;
+
+    padding:8px;
+
+    border-radius:8px;
+
+    border:1px solid #ccc;
+
+    font-size:14px;
+
+}
+
+
+
+.search button{
+
+    padding:8px 15px;
+
+    margin-left:5px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#4caf7a;
+
+    color:white;
+
+    font-weight:bold;
+
+}
+
+
+
+.grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fill,minmax(45px,1fr));
+
+    gap:7px;
+
+    max-width:900px;
+
+    margin:auto;
+
+}
+
+
+
+.cell{
+
+    aspect-ratio:1 / 0.75;
+
+    background:white;
+
+    border-radius:10px;
+
+    border:1px solid #ddd;
+
+    box-shadow:
+    0 2px 5px rgba(0,0,0,0.08);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:10px;
+
+    cursor:pointer;
+
+    user-select:none;
+
+    -webkit-user-select:none;
+
+    transition:.15s;
+
+}
+
+
+
+.cell:active{
+
+    transform:scale(.92);
+
+}
+
+
+
+.cell.done{
+
+    background:#4caf7a;
+
+    color:white;
+
+    border-color:#4caf7a;
+
+    box-shadow:
+    0 3px 8px rgba(76,175,122,.35);
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+
+<header>
+    <h1>LEAP Mastery</h1>
+    <p>Every Example. No Exceptions.</p>
+</header>
+
+
+<div id="progress"></div>
+
+
+<div class="search">
+
+<input id="searchBox" placeholder="例 401(2)">
+
+<button onclick="searchWord()">
+
+移動
+
+</button>
+
+</div>
+
+
+<div class="grid" id="grid"></div>
+
+
+
+<script>
+
+
+
+/*
+
+=========================================
+
+ここに元データをそのまま貼る
+
+本文はあっても大丈夫です。
+
+例：
+
+401
+(1) the debate on whaling
+(2) debate the pros and cons of this
+
+402
+Stop criticizing my cooking!
+
+403
+(1) accuse her of lying
+(2) accuse him of murder
+
+=========================================
+
+*/
+
+
+const words = `
+
+001
+(1) I totally agree with this opinion.
+(2) We agreed on this point.
+(3) Spicy food does not agree with me.
+002
+strongly oppose the plan
+003
+advise him not to eat too much
+004
+(1) tips on how to use the library
+(2) leave a tip for the waiter
+(3) the tips of my toes
+005
+(1) discuss the problem with a specialist
+(2) discuss my hidden past
+006
+blame the car’s brakes for the accident
+007
+(1) argue that reading aloud is important
+(2) argue with her about training methods
+008
+(1) claim that a vegetarian diet is better than a meat diet
+(2) Does anyone claim this umbrella?
+(3) make a claim against an insurance company
+009
+(1) complain about their loud music
+(2) complain of a headache
+010
+(1) offer him some coffee
+(2) refuse his offer
+(3) T-shirts are on special offer today.
+011
+(1) That letter suggests that she is quite happy in her job.
+(2) She suggested to us that we (should) take a break.
+012
+What would you recommend?
+013
+I am grateful for your help.
+014
+apologize to her for being late
+015
+(1) Don’t make excuses.
+(2) Excuse me, but do you happen to know where the station is?
+(3) He was excused from the exam.
+016
+(1) celebrate her 18th birthday
+(2) celebrate Mass
+017
+congratulate her on her exam results
+018
+admire him for his great performance
+019
+I was deeply impressed by his speech.
+020
+(1) an award ceremony
+(2) She was awarded first prize.
+021
+explain the rules of baseball to him
+022
+Could you describe your lost bag?
+023
+(1) communicate with each other in sign language
+(2) communicate my feelings in English
+024
+(1) Express your opinions clearly.
+(2) on the 9:00 a.m. express (train)
+025
+(1) make a promise to lose weight
+(2) promise her to be back by 5
+026
+various kinds of information
+027
+science and technology
+028
+(1) do research on space rockets
+(2) research an environmental issue
+029
+(1) collect materials for a paper
+(2) use movies as teaching materials
+(3) give material support
+(4) material changes to the schedule
+030
+artificial intelligence(AI)
+031
+an electric car
+032
+(1) invent a speaking robot
+(2) invent a fantastic story
+033
+(1) discover a human mummy
+(2) discover that the painting is a fake
+(3) discover the Beatles
+034
+(1) develop into a big city
+(2) develop a sense of humor
+(3) develop software
+(4) develop your ideas
+(5) develop pneumonia
+035
+improve my tennis skills
+036
+improve my ability to speak English
+037
+show my musical talent
+038
+make an effort to be on time
+039
+(1) We have practice on Saturday.
+(2) put a plan into practice
+(3) the practice of sleeping after dinner
+(4) practice playing the piano
+(5) practice my religion
+040
+achieve his goal of becoming a vet
+041
+(1) I managed to catch the last train.
+(2) manage my time effectively
+042
+(1) improve my cooking skills
+(2) His English has improved recently.
+043
+(1) produce rice and vegetables
+(2) produce a ticket from my pocket
+(3) fresh farm produce
+044
+(1) create a website
+(2) create new problems
+045
+(1) establish a close friendship with him
+(2) This publishing company was established in 1950.
+046
+(1) form a rock band
+(2) Happiness comes in various forms.
+(3) fill out an application form
+047
+(1) This saves you a lot of trouble.
+(2) save some money every month
+(3) You saved my life.
+(4) answer all of the questions save one
+048
+(1) take the medicine twice a day
+(2) study medicine at Harvard
+049
+(1) The patient is getting better.
+(2) Teachers need to be patient.
+050
+(1) My body is in good condition.
+(2) work under bad conditions
+051
+(1) medical expenses
+(2) medical science
+052
+(1) have a lot of stress
+(2) put[lay] stress on foreign language education
+(3) stress the importance of teamwork
+053
+(1) I am suffering from jet lag.
+(2) The company suffered a heavy loss.
+054
+(1) get light exercise
+(2) piano exercises
+(3) exercise regularly
+(4) exercise the right to vote
+055
+breathe deeply
+056
+(1) I’m really thirsty.
+(2) He is thirsty for power.
+057
+(1) physical health
+(2) the physical world
+058
+(1) I have a fever.
+(2) be gripped by soccer fever
+059
+(1) build up my physical strength
+(2) try with all my strength to lift the piano
+060
+(1) I was moved to tears.
+(2) tear up the letter from him
+061
+(1) This apple tastes sweet.
+(2) taste the soup
+(3) This wine has a strong acid taste.
+(4) have good taste in clothes
+062
+(1) It is against the rules.
+(2) rule the country
+063
+play an important role in society
+064
+have a habit of making excuses
+065
+(1) Different countries have different customs.
+(2) show what is in my suitcase at customs
+066
+Japanese traditions
+067
+(1) women’s status in society
+(2) an internet-dependent society
+(3) enjoy her society
+(4) the Royal Society for the Prevention of Cruelty to Animals
+068
+(1) Parking here is against the law.
+(2) a law against smoking on the street
+(3) the laws of nature
+069
+My ancestors were French.
+070
+(1) The population of Tokyo is larger than that of Osaka.
+(2) L.A. has a large Chinese population.
+071
+(1) his native language
+(2) a native of Japan
+072
+find a job abroad
+073
+(1) a local bank
+(2) local government
+(3) talk with the locals
+074
+(1) according to a recent survey
+(2) survey the opinions of teenagers
+075
+(1) the value of the painting
+(2) Everyone has their own values.
+(3) This shirt is really good value.
+(4) value their privacy
+076
+(1) a national treasure
+(2) My secretary is a real treasure.
+(3) treasure this moment with her
+077
+(1) follow the latest fashion
+(2) in the traditional fashion
+(3) fashion stone tools
+078
+(1) the general public
+(2) public places
+079
+There is no evidence to support his story.
+080
+(1) receive 45% of the vote
+(2) the right to vote
+081
+the Japanese government
+082
+(1) the most powerful nation in the world
+(2) the voice of the nation
+083
+(1) What is the capital of Canada?
+(2) start a company with only a little capital
+(3) a capital offence
+084
+(1) the United States of America
+(2) his state of mind
+(3) the separation of church and state
+(4) state my opinion
+085
+the political situation in Russia
+086
+(1) pay a very high price for the painting
+(2) Prices have gone up by 5%.
+(3) pay the price of success
+087
+(1) pay a large sum for antiques
+(2) The sum of 5 and 8 is 13.
+(3) do sums in my head
+(4) sum up the main points
+088
+(1) our budget for this trip
+(2) at a budget price
+089
+(1) pay a cancellation fee
+(2) legal fees
+090
+Taxi fares are low in Singapore.
+091
+(1) May we have the bill?
+(2) the phone bill
+(3) a ten thousand-yen bill
+(4) approve[veto] a bill
+092
+(1) Japan’s trade with the U.S.
+(2) the hotel trade
+(3) the basics of trade
+(4) trade email addresses with him
+093
+(1) achieve wealth and power
+(2) a wealth of knowledge
+094
+(1) boost the Japanese economy
+(2) for the sake of economy
+095
+(1) The suit cost me 500 dollars.
+(2) That mistake cost me my fortune.
+(3) In Switzerland, the cost of living is very high.
+096
+(1) work for a big company
+(2) I always enjoy his company.
+(3) People judge you by the company you keep.
+(4) We are expecting company today.
+097
+accomplish a difficult task
+098
+(1) earn money to pay my school fees
+(2) earn a reputation as a hard worker
+099
+(1) My back hurts a lot.
+(2) He hurt his knee while (he was) playing football.
+100
+(1) injure my back
+(2) be seriously injured in an accident
+101
+(1) seriously damage the environment
+(2) do damage to the village
+(3) claim damages
+102
+(1) destroy all weapons
+(2) This horse has to be destroyed.
+103
+(1) You ruined my plan.
+(2) The flood ruined the town.
+(3) the ruins of Pompeii
+104
+Tigers are in danger of extinction.
+105
+(1) chat with a neighbor
+(2) My next-door neighbor’s dog barks day and night.
+106
+draw a large audience
+107
+A crowd rushed into the hall.
+108
+(1) the author of War and Peace
+(2) The author was signing copies of his new book.
+109
+Most of the staff is from Australia.
+110
+(1) the clerks at that department store
+(2) a bank clerk
+111
+The restaurant was crowded with customers from abroad.
+112
+There were a lot of passengers on the train.
+113
+(1) give up my seat to elderly people
+(2) priority seats for the elderly
+114
+(1) female workers
+(2) a female cat
+(3) the female of the species
+115
+(1) head for the beach
+(2) an investigative team headed by Mr. Nakahara
+116
+(1) Someone was following me.
+(2) follow his advice
+117
+wander about the town
+118
+(1) travel around the world
+(2) Light travels faster than sound.
+119
+(1) pass the post office
+(2) pass five runners on the final lap
+(3) pass the bar exam
+(4) Pass me the salt, please.
+(5) as time passes
+(6) an annual pass for the theme park
+120
+(1) Things are likely to improve.
+(2) He will very likely stay home.
+121
+(1) It is only natural that you cannot catch words you do not know.
+(2) natural beauty
+(3) her natural talent
+122
+(1) He is certain to become a star player.
+(2) be sent to a certain country
+123
+The repairs will probably take a month.
+124
+(1) We are faced with a crisis.
+(2) a window facing (to the) south
+(3) lose face
+125
+Avoid making eye contact with monkeys.
+126
+solve the math problem
+127
+(1) have trouble sleeping
+(2) I’m sorry to trouble you.
+128
+(1) an international issue
+(2) the latest issue of a magazine
+(3) issue a passport
+129
+(1) cheer all the players on
+(2) His arrival cheered me up.
+(3) give[raise] a cheer
+(4) “Cheers!” shouted Adam.
+130
+(1) encourage people to bike to work
+(2) encourage the students
+131
+(1) firmly support her
+(2) support a family of four
+(3) This supports my idea.
+(4) financial support
+132
+(1) The heavy snow prevented us from going out.
+(2) prevent the flu
+133
+(1) deny that he is a great scientist
+(2) deny them the right to vote
+134
+The internet has enabled us to receive information right away.
+135
+(1) succeed in landing on the moon
+(2) succeed to the family business
+136
+(1) miss the last train
+(2) miss school for two days
+(3) I miss you.
+137
+(1) fail in business
+(2) fail to see what happened
+(3) fail the exam
+(4) My memory fails me these days.
+138
+(1) make grammatical mistakes
+(2) mistake him for his twin brother
+139
+(1) check the brakes
+(2) check the spread of the disease
+(3) sign a check
+(4) Can I have the check, please?
+(5) have a medical check(up)
+(6) hold their activities in check
+140
+(1) hide the comic under the pillow
+(2) my hiding place
+141
+(1) draw her portrait
+(2) draw his attention to that fact
+(3) a cart drawn by two horses
+142
+(1) join the Me Too movement
+(2) join pipes together
+(3) Join us for lunch.
+(4) join in the discussion
+143
+(1) Throw me a rope.
+(2) Don’t throw away your empty cans here.
+(3) throw a party for him
+(4) a throw of 100 meters
+144
+(1) operate five machines at once
+(2) operate on a patient for cancer
+(3) operate efficiently
+145
+(1) repair a bicycle
+(2) repair damage to his neck
+(3) a smartphone under repair
+146
+(1) She sews all her own dresses.
+(2) sew a button on
+147
+(1) Raise your hand.
+(2) raise children
+(3) raise funds
+(4) raise the issue of aging
+(5) get a pay raise
+148
+(1) serve wine to the guests
+(2) This experience will serve you well.
+(3) The hospital served as a school.
+149
+(1) pour tea for all of the guests
+(2) It poured all night.
+150
+(1) spill coffee all over my laptop
+(2) an oil spill in the Atlantic Ocean
+151
+pretend to be sleeping
+152
+He behaves badly in class.
+tell him to behave himself
+153
+(1) cannot bear the noise
+(2) bear the responsibility for the accident
+(3) She was born with a silver spoon in her mouth.
+154
+(1) explore the surface of Mars
+(2) explore the possibility of collaboration
+155
+(1) What happened to her?
+(2) I happened to meet him.
+156
+(1) The singer appeared on the stage.
+(2) He appears to be sleeping.
+157
+(1) The cause of the accident remains unknown.
+(2) Five people remained in the room.
+158
+(1) eat grass in order to survive
+(2) survive a plane crash
+159
+Sam belongs to the Sales Department.
+160
+(1) represent Japan at the World Cup
+(2) This sign represents a temple.
+(3) This painting represents the fight between good and evil.
+161
+(1) This novel is based on facts.
+(2) I work in many places, but my base is here.
+(3) a secret base
+162
+The price includes postage.
+163
+(1) This soup contains various herbs.
+(2) I cannot contain my anger.
+164
+(1) with my own eyes
+(2) I decided to quit the company and start my own.
+(3) own ten companies in India
+165
+(1) share a table with a stranger
+(2) Could you share your opinion about this?
+(3) a flat share
+(4) a share of the profits
+166
+(1) collect teddy bears
+(2) collect empty cans for recycling
+167
+(1) gather information
+(2) gather around the teacher
+168
+(1) the best soccer player in history
+(2) an update history
+169
+(1) a required subject
+(2) get off the subject
+(3) the subject of the experiment
+(4) The program is subject to change.
+170
+receive a good education
+171
+have a wide range of knowledge of cinema
+173
+(1) wear a school uniform
+(2) maintain a uniform temperature
+172
+(1) She is in the eighth grade.
+(2) low-grade products
+(3) a high grade in math
+174
+(1) a college senior
+(2) senior citizens
+(3) a senior manager
+175
+graduate from high school
+176
+(1) decide to live on my own
+(2) decide on a date for the wedding
+177
+(1) judge someone by their appearance
+(2) a Supreme Court judge
+178
+quit my job
+179
+retire from the company
+180
+(1) a review of the tax system
+(2) a review of his new book
+(3) do a review of the last lesson
+181
+(1) choose what to wear to school
+(2) choose between the two
+182
+Imagine life without electricity.
+183
+(1) Guess what is in this bag.
+(2) This is only a guess.
+184
+(1) We are expecting a typhoon.
+(2) Don’t expect too much of[from] him.
+(3) She is expecting (a baby).
+185
+predict when cherry blossoms will start to flower
+186
+(1) I remember meeting her here[that I met her here].
+(2) Did you remember to feed the dog?
+(3) Remember me to your wife.
+187
+(1) This song reminds me of him.
+(2) remind him not to be late
+188
+(1) Jim realized that he did not love her any more.
+(2) She realized her dream of running her own shop.
+189
+(1) appreciate the importance of discussion
+(2) appreciate the flavors of Japanese cuisine
+(3) I’d appreciate it if you could help me.
+190
+accept other people’s opinions
+191
+(1) consider all the possibilities
+(2) consider other people
+(3) consider it (to be) meaningless
+192
+(1) Do you mind if I open the window?
+(2) the minds of children
+(3) Great minds think alike.
+193
+(1) I wonder where he has gone.
+(2) wonder at his ability
+194
+It seems that he knows what happened.
+195
+(1) compare city life with country life
+(2) compare life to a voyage
+(3) No one can compare with him in academic ability.
+196
+(1) concentrate on my studies
+(2) Concentrate your attention on your job.
+197
+(1) This book focuses on French culture.
+(2) become the focus of media attention
+198
+(1) Please allow me to introduce myself.
+(2) This machine allows you to measure your blood pressure.
+199
+(1) Tom admitted that he had been mistaken.
+(2) be admitted to the university
+200
+(1) deep in the ground
+(2) on the grounds that he is young
+201
+prevent marine pollution
+202
+(1) Snow is a rare sight in this area.
+(2) recover my sight
+203
+(1) enjoy a night view of Kobe
+(2) look at things from a different point of view
+(3) Skiing is viewed as the national sport of Norway.
+204
+(1) the beautiful landscape of Scotland
+(2) the political landscape of Japan
+205
+(1) preserve nature
+(2) the true nature of the problem
+206
+(1) sunflower seeds
+(2) He is top seed in this tournament.
+207
+(1) water a plant
+(2) a chemical plant
+(3) plant tulips in the garden
+208
+(1) Flowers bloomed all over the field.
+(2) The cherry trees are in full bloom.
+209
+(1) the rice harvest this year
+(2) newly-harvested rice
+(3) harvest organs
+210
+the chirping of insects
+211
+There was an earthquake last week.
+212
+(1) The temperature reached 40 degrees.
+(2) take his temperature
+213
+(1) freeze at zero degrees
+(2) speak French to some degree
+(3) get a degree in engineering
+214
+(1) The flood washed the bridge away.
+(2) The streets are flooded.
+215
+(1) The pond froze over.
+(2) freeze bananas in the freezer
+216
+(1) reflect the sunlight
+(2) The clothes people wear reflect the times.
+(3) reflect on my successes and failures
+217
+a polite young man
+218
+It is rude to ask women their age.
+219
+lonely old people
+220
+(1) He is lazy at work.
+(2) spend lazy days on the beach
+221
+a strict rule
+222
+The Ugly Duckling
+223
+a highly intelligent woman
+224
+Don’t be silly!
+225
+(1) get nervous during the exam
+(2) a nervous child
+(3) the nervous system
+226
+The noise kept me awake all night.
+227
+(1) She lives alone.
+(2) Bob alone went there.
+228
+have a positive attitude toward life
+229
+(1) Printed books have character.
+(2) the main character of this novel
+(3) Chinese characters
+230
+(1) one of the characteristics of large cities
+(2) his characteristic writing style
+231
+(1) Low rainfall is a feature of deserts.
+(2) a feature on Samoa
+(3) The exhibition features paintings by Van Gogh.
+232
+(1) check the details of the report
+(2) see the details of the building
+233
+There are advantages and disadvantages to self-driving cars.
+234
+(1) complain about my husband’s faults
+(2) That is my fault.
+(3) an active fault
+235
+(1) improve the quality of life
+(2) the personal qualities necessary to be a successful salesperson
+236
+(1) Let’s see if our answers are correct.
+(2) correct his pronunciation
+237
+(1) an ideal place for camping
+(2) the ideal of social equality
+238
+(1) It’s not fair!
+(2) an international trade fair
+239
+clothes appropriate for a job interview
+240
+(1) Kyoto is famous for its temples.
+(2) Arima is famous as a hot-spring resort.
+241
+when I was in elementary school
+242
+(1) a major cause of global warming
+(2) major in botany
+(3) What is your major?
+243
+(1) It does not matter whether he succeeds or not.
+(2) waste matter
+(3) To make matters worse, it began to snow.
+244
+(1) The moon is bright tonight.
+(2) a bright child
+245
+(1) swim in the brilliant sunshine
+(2) a brilliant idea
+246
+have a lively conversation
+247
+(1) a comfortable bed
+(2) I feel comfortable in that café.
+248
+I find it pleasant to talk with her.
+249
+(1) Call me when it is convenient for you.
+(2) My house is convenient to the station.
+250
+(1) false information
+(2) give a false name
+251
+(1) I have a terrible sense of direction.
+(2) I am terrible at remembering people’s names.
+252
+an awful smell of cat urine
+253
+(1) a thin jacket
+(2) Although she eats a lot, she is very thin.
+(3) His hair is getting thin on top.
+254
+(1) tight jeans
+(2) tight control on immigration
+255
+(1) wear loose clothes
+(2) let my dog loose on the beach
+256
+raw fish
+257
+(1) an empty bottle
+(2) empty his glass in one gulp
+258
+(1) This soap makes your skin very smooth.
+(2) the smooth running of the company
+(3) smooth back my hair
+259
+(1) a direct flight to Paris
+(2) direct the play
+(3) direct their attention to this problem
+(4) direct her to the airport
+260
+(1) Shakespeare is familiar to people all over the world.
+(2) I am very familiar with this town.
+261
+She is similar to her mother in appearance.
+262
+His tastes differ from mine.
+263
+The way people greet each other varies from country to country.
+264
+(1) a specific age group
+(2) specific instructions
+265
+(1) E-books are becoming common.
+(2) a common ancestor
+266
+These days, it is not unusual for men to wear makeup.
+267
+(1) add some milk to the coffee
+(2) His chilling words added to her fear.
+268
+(1) increase by 30 percent
+(2) increase my vocabulary
+(3) an increase in land prices
+269
+(1) reduce the amount of garbage
+(2) be reduced to poverty
+270
+(1) divide the stew into small portions
+(2) Eight divided by four is two.
+271
+(1) count the money
+(2) count down from ten to one
+(3) First impressions really count.
+(4) I’m counting on you.
+272
+(1) weigh 40 kilograms
+(2) weigh myself on the scale
+(3) weigh (up) the benefits of the plan against the costs
+273
+(1) a quarter to ten
+(2) a student[business] quarter
+274
+(1) a lot of dolphins
+(2) He has changed a lot.
+(3) work hard to improve my lot
+(4) a parking lot
+275
+(1) a pile of ironed shirts
+(2) piles of work
+(3) pile spaghetti onto her plate
+276
+(1) the declining birth rate
+(2) Our hotel offers special rates for children.
+(3) rate him as a good poet
+277
+(1) memorize a list of figures
+(2) a political figure
+(3) have a nice figure
+(4) See Fig.1.
+(5) Her name figures in history.
+278
+(1) I am tired due to (a) lack of sleep.
+(2) He lacks confidence.
+279
+(1) an extra charge
+(2) pay a little extra
+280
+(1) I’m not ready yet.
+(2) be ready to help us
+281
+(1) prepare a meal
+(2) prepare for a powerful typhoon
+(3) I am prepared to accept your advice.
+282
+(1) adjust to a new school life
+(2) adjust the temperature on the air conditioner
+283
+(1) That rule applies to students.
+(2) apply for a passport
+(3) apply the technology to a wide range of fields
+(4) apply enough sunscreen to my face
+284
+(1) What time suits you best?
+(2) That tie suits you.
+(3) file a suit against her
+(4) a three-piece suit
+285
+(1) In some cases, honesty does not pay.
+(2) This is the case with humans.
+(3) a murder case
+(4) new cases of Ebola
+(5) make a case before the judge
+286
+(1) a love scene
+(2) Police cars rushed to the scene.
+(3) the American music scene
+287
+(1) a chance to play the lead
+(2) There is little chance of his winning.
+288
+have a golden opportunity to speak English
+289
+(1) learn from experience
+(2) the bitter experience of losing in the first round
+(3) experience many hardships
+290
+(1) If you have time, help me.
+(2) wait for a long time
+(3) change jobs many times
+(4) This one is three times as large as that one.
+(5) keep up with the times
+(6) (the) next time you come here
+291
+(1) Spring has come.
+(2) a hot spring resort
+(3) spring out of bed
+292
+(1) The station is ten minutes’[a ten-minute] walk from here.
+(2) Wait a minute.
+(3) take the minutes of the meeting
+(4) a minute fraction
+(5) We stopped talking the minute he came in.
+293
+(1) a man past middle age
+(2) in the Middle Ages
+(3) It’s been ages since I saw you last.
+(4) an aging society
+294
+(1) a generation gap
+(2) the generation of wealth
+(3) hydropower generation
+295
+celebrate our school’s 100th anniversary
+296
+I moved to this city just recently.
+297
+(1) I used to drive to work, but nowadays I take the train.
+(2) be used to getting up early
+(3) a used car
+298
+(1) early in the morning
+(2) The bus came three minutes earlier than usual.
+(3) the early works of Murakami Haruki
+299
+(1) win first prize
+(2) I went up Tokyo Tower for the first time in my life.
+(3) When I first met her, she was a student.
+(4) First, e-books are less expensive.
+(5) At first I thought it was a joke, but later I realized it was true.
+300
+follow the latest fashions
+301
+(1) in modern society
+(2) a bright, modern office
+302
+(1) in ancient times
+(2) an ancient, worn-out coat
+303
+(1) spend most of my time reading[in my room, with my family]
+(2) spend too much money on clothes
+304
+(1) Our train was delayed (for) two hours.
+(2) without delay
+305
+borrow two books from the library
+306
+(1) Could you lend me 10,000 yen?
+(2) How much will the bank lend me?
+307
+(1) rent a car for six hours
+(2) She rents out three rooms to students.
+(3) pay a high[low] rent
+308
+provide students with an opportunity to study in the U.K.
+309
+(1) drill a hole through a board
+(2) a board of education
+(3) board a bus
+310
+plastic garbage bags
+311
+(1) buy items on sale
+(2) a news item about the village
+(3) check all the items on the list
+312
+(1) the front wheel of my bicycle
+(2) sit at the wheel
+(3) wheel a cart
+313
+(1) take notes in class
+(2) a 50-pound note
+(3) note that we face a real challenge
+(4) Please note that the homework is due on Friday.
+314
+(1) open the present
+(2) up to the present
+(3) my present job
+(4) those present
+(5) present him with an award
+315
+(1) find a good bargain
+(2) bargain for better pay
+316
+(1) lift heavy stuff
+(2) chicken stuffed with rice
+317
+(1) tie up the box with some string
+(2) a string of questions
+(3) a six-string (guitar)
+318
+(1) enjoy my leisure (time)
+(2) the leisure industry
+319
+(1) a well-balanced diet
+(2) I am on a diet now.
+(3) a Diet member
+320
+a set of furniture
+321
+put the leftovers in the refrigerator
+322
+There is little traffic on the street today.
+323
+(1) We sold our car for[at] 500,000 yen.
+(2) Her books sell very well.
+324
+(1) pay five dollars for the book
+(2) pay for the room
+(3) Honesty does not pay.
+(4) have a vacation with pay
+325
+(1) I wear contact lenses.
+(2) My shirt is badly worn.
+(3) The carpet is starting to wear a little.
+326
+change my clothes
+327
+(1) Will you marry me?
+(2) a married couple
+328
+greet each other
+329
+(1) order rice directly from the farm
+(2) order him to stop smoking
+(3) place an order by telephone
+(4) obey an order
+(5) in alphabetical order
+(6) maintain peace and order
+330
+(1) book a single room for two nights
+(2) have room for dessert
+331
+a two-hundred-story skyscraper
+332
+(1) a dam site
+(2) a construction[camping] site
+(3) the site of the Battle of Sekigahara
+333
+(1) mow the lawn in our yard
+(2) drive a golf ball over 300 yards
+334
+(1) the bottom of the sea
+(2) Look at the bottom of page 10.
+(3) fall on my bottom
+335
+(1) stand in line
+(2) sign on the dotted line
+(3) The line is busy.
+(4) practice my lines over and over
+(5) line up to buy tickets
+336
+(1) the people sitting in the back row
+(2) row a boat on the lake
+337
+(1) Classical music was playing in the background.
+(2) people from different backgrounds
+338
+(1) go in the opposite direction
+(2) ask for directions
+(3) under his direction
+339
+(1) various foreign cultures
+(2) a culture of bacteria
+(3) a woman of culture
+(4) cultured pearls
+340
+(1) works of modern art
+(2) the art of conversation
+(3) a liberal arts course
+341
+Japanese animated cartoons
+342
+(1) the plot of this novel
+(2) come up with a novel idea
+343
+(1) play a musical instrument
+(2) a medical instrument
+344
+(1) That is a nice tune.
+(2) tune in to channel 6
+(3) tune the piano
+345
+(1) delete the sentence
+(2) be given the death sentence
+(3) be sentenced to five years in prison
+346
+(1) a magazine article on Portugal
+(2) an article of furniture
+(3) This word takes no article.
+(4) Article 9 of the Japanese Constitution
+347
+(1) a famous passage from the Bible
+(2) with the passage of time
+348
+Increase[build up] my vocabulary
+349
+Rumors about him spread throughout the school.
+350
+(1) How do you spell your name?
+(2) cast a spell on the man
+(3) I’ve had a spell of bad luck recently.
+351
+(1) How do you pronounce your name?
+(2) pronounce a sentence
+352
+(1) show signs of recovery
+(2) a sign saying “No more Hiroshimas”
+(3) sign an autograph for a fan
+353
+(1) What does that mean?
+(2) I didn’t mean to bother you.
+(3) Don’t be so mean.
+354
+(1) This magazine is published twice a year.
+(2) The latest results will be published tomorrow.
+355
+(1) display the latest fashions
+(2) display my real ability
+(3) display my jewelry
+(4) a fireworks display
+356
+(1) You can trust him; he keeps secrets.
+(2) put my trust in her
+357
+(1) Your success depends on how much effort you make.
+(2) I depend on my parents for university tuition.
+358
+You can rely on him.
+359
+pray for her safety
+360
+(1) beg her to overlook my mistakes
+(2) beg for something to eat
+361
+prefer beef to chicken
+362
+All America wept.
+363
+hate doing housework
+364
+(1) Don’t worry about it.
+(2) Life is full of worries.
+365
+(1) I’m anxious about her health.
+(2) Ben is anxious to see you.
+366
+(1) I’m not satisfied with the exam result.
+(2) satisfy the needs of tourists
+367
+It really annoys me when I see people smoking while (they are) walking.
+368
+(1) I’m sorry to bother you, but could you give me a hand?
+(2) Don’t bother to giftwrap it.
+(3) find it a bother to go out in the rain
+369
+(1) Don’t disturb other people.
+(2) disturb my sleep[concentration]
+370
+I am frightened of spiders.
+371
+(1) I regret that I did not study hard in my teens.
+(2) I regret to say that I cannot help you.
+(3) I have no regrets.
+372
+(1) Could you do me a couple of favors?
+(2) be in favor of his proposal
+373
+(1) have an interest in history
+(2) It is in your best interests to stay with your grandparents.
+(3) the interest on a loan
+374
+(1) It is a pity that you missed the movie.
+(2) feel pity for the child
+375
+(1) Our flight was delayed due to the storm.
+(2) The report is due on Monday.
+(3) The train is due to arrive at 9:00.
+376
+(1) agree with his opinion for the following reasons
+(2) reason and emotion
+(3) He reasoned that he must have left his bag on the bus.
+(4) have the ability to reason
+377
+(1) as a result of inflation
+(2) The project resulted in success.
+(3) Serious damage resulted from the earthquake.
+378
+Drinking too much has a bad effect on the brain.
+379
+(1) have a strong influence on them
+(2) This book deeply influenced my way of thinking.
+380
+(1) We ended up spending the night at the airport.
+(2) at the end of May
+(3) a means to an end
+381
+(1) cause trouble
+(2) the root cause of the war
+382
+Lack of sleep seriously affects your performance at work.
+383
+(1) my way of studying
+(2) We differ in this way.
+(3) go all the way to Tokyo
+(4) His IQ is way above average.
+384
+(1) behave in a responsible manner
+(2) his manner of speaking
+(3) have no manners
+385
+What is the purpose of your visit?
+386
+(1) for the sake of your health
+(2) Sake is becoming popular among Europeans.
+387
+(1) right in front of me
+(2) You are right.
+(3) my right hand
+(4) the right to vote
+388
+(1) a complete stranger
+(2) This tunnel took ten years to complete.
+389
+(1) I can hardly wait for the summer.
+(2) He hardly ever smiles.
+390
+I go to the gym almost every day.
+391
+I am partly to blame.
+392
+(1) He is indeed a kind person.
+(2) Indeed, he is young, but he is very smart.
+393
+(1) Even Homer sometimes nods.
+(2) Things became even more difficult.
+(3) even numbers
+(4) white, even teeth
+(5) It cost 10 dollars even.
+394
+(1) Where exactly did you stay in Australia?
+(2) Exactly. / Not exactly.
+395
+Land prices are gradually increasing.
+396
+Even experts are only human, and therefore mistakes sometimes occur.
+397
+(1) If you can’t make it, your mother may go instead.
+(2) take the stairs instead of the elevator
+398
+(1)We are open until 11 p.m. on weekdays.
+(2) Stay here until I get back.
+399
+(1) learn another foreign language besides English
+(2) It’s too late to go out; besides, it’s snowing.
+400
+(1) Everybody was asleep except (for) him.
+(2) Except for a dog, the park was empty.
+401
+(1) the debate on whaling
+(2) debate the pros and cons of this
+402
+Stop criticizing my cooking!
+403
+(1) accuse her of lying
+(2) accuse him of murder
+404
+(1) insist on returning home
+(2) I insisted that she wait.
+405
+(1) object to my studying abroad
+(2) a solid object
+(3) The object of this game is to develop children’s vocabulary.
+(4) an object of pity
+406
+(1) protest against nuclear tests
+(2) non-violent protest
+407
+a highly controversial issue
+408
+(1) He is bound to be in the classroom now.
+(2) the Nozomi Superexpress bound for Tokyo
+409
+(1) I’ll bet (that) he’s coming.
+(2) bet 500 yen on a horse
+410
+(1) demand an apology
+(2) supply and demand
+411
+(1) have a strong desire to study in the U.K.
+(2) desire to marry her
+412
+(1) praise the man for his diligence
+(2) His novel won high praise.
+413
+(1) It’s an honor to be here.
+(2) honor my parents
+414
+(1) chat over tea
+(2) enjoy a chat with neighbors
+415
+(1) refer to my childhood
+(2) What does the underlined “it” refer to?
+416
+You’d better not mention it.
+417
+(1) convey my feelings by touching her hand
+(2) Blood is conveyed to the heart by the veins.
+418
+demonstrate my real ability
+419
+emphasize the importance of breakfast
+420
+(1) greatly exaggerate a story
+(2) He often exaggerates when talking about fish he caught.
+421
+(1) I asked him why, but he didn’t reply.
+(2) I look forward to your reply.
+422
+(1) respond to a question
+(2) respond quickly to customer complaints
+423
+(1) whisper in her ear
+(2) talk in a whisper
+424
+(1) his casual remark
+(2) He remarked that the pot was very old.
+425
+(1) observe the behavior of birds
+(2) observe that humans fall into three social classes
+(3) observe the school regulations
+(4) observe Christmas
+426
+(1) Your plan is excellent in theory.
+(2) publish a new theory
+427
+handwriting analysis
+428
+(1) natural phenomena
+(2) a child phenomenon
+429
+a drone with a GPS device
+430
+(1) carry out a chemical experiment
+(2) experiment with a new medicine
+431
+(1) chemicals that are harmful to the environment
+(2) a chemical symbol[factory, reaction, formula]
+432
+(1) burn fossil fuels
+(2) fuel her fear
+433
+a nuclear power plant
+434
+(1) Statistics show that younger people prefer football to baseball.
+(2) mathematical statistics
+435
+(1) pursue a career in journalism
+(2) pursue a criminal
+436
+accomplish this task
+437
+overcome my shyness
+438
+(1) fulfill a childhood dream
+(2) fulfill our requirements
+439
+devote my life to helping others
+440
+strive to cut costs
+441
+(1) aim to finish by Wednesday
+(2) This book is aimed at teenagers.
+(3) the aim of this course
+442
+(1) face a big challenge
+(2) challenge the decision
+443
+(1) by trial and error
+(2) stand trial for murder
+(3) go through a bitter trial
+444
+I felt dizzy when I stood up.
+445
+have a hearty appetite
+446
+(1) A lot of people are starving to death in Africa.
+(2) I’m starving. What’s for dinner?
+447
+(1) mental and physical health
+(2) mental labor
+448
+(1) take a rest
+(2) the rest of the day
+(3) You need to rest for a while.
+(4) Our success rests on his ability.
+(5) rest my eyes
+449
+(1) have heart bypass surgery
+(2) dental surgery
+450
+the risk of heart disease
+451
+drop out of the race because of a sudden stomachache
+452
+(1) show the symptoms of heatstroke
+(2) a symptom of social inequality
+453
+(1) get cancer
+(2) My star sign is Cancer.
+454
+fire engines and ambulances
+455
+(1) recover from a heart attack
+(2) recover the paintings stolen from the museum
+456
+(1) have a sore throat from a cold
+(2) a sore subject
+457
+(1) My eyelids swelled up.
+(2) The balloon was swelling more and more.
+458
+(1) cough loudly
+(2) I have a bad cough.
+459
+My nose has started to bleed.
+460
+(1) faint pencil lines
+(2) faint in the extreme heat
+(3) fall down in a faint
+461
+(1) I am exhausted from walking all day.
+(2) I have exhausted my savings.
+(3) automobile exhaust fumes[gas]
+462
+(1) cure you of your disease
+(2) a cure for a headache
+463
+(1) He is physically disabled.
+(2) a toilet for the disabled
+464
+(1) Desk work gives me a stiff back.
+(2) behave in a stiff manner
+465
+develop my arm muscles
+466
+(1) stick my tongue out at him
+(2) Watch your tongue.
+(3) have a sharp tongue
+467
+(1) lose my sense of time
+(2) common sense
+(3) in a broad[narrow] sense
+(4) sense that something is wrong
+468
+(1) wipe the sweat off my forehead
+(2) sweat a lot
+469
+regardless of age or gender
+470
+“What is your nationality?”
+“I’m Japanese.”
+471
+(1) the population of senior citizens
+(2) British citizens living in Japan
+472
+(1) civil rights
+(2) the Civil War
+(3) She is civil but not friendly.
+473
+racial discrimination
+474
+show an interest in a rural lifestyle
+475
+(1) a domestic flight
+(2) domestic violence[DV]
+476
+global climate change
+477
+live in the suburbs of Yokohama City
+478
+(1) cross the border
+(2) The street is bordered by trees.
+479
+take on a financial burden
+480
+(1) have a negative impact on the tourist industry
+(2) the impact of the explosion
+(3) This strategy impacted on sales.
+481
+(1) women’s social status
+(2) check the shipment status
+482
+(1) All human beings are created equal.
+(2) Two plus three equals five.
+483
+(1) have good relationships with other people
+(2) Are you in a relationship right now?
+484
+have a good reputation for its beautiful night view
+485
+(1) a trend toward hiring cheap labor
+(2) the latest trend in clothes
+486
+(1) public services
+water[gas] service
+(2) There is no bus service to that town.
+(3) This restaurant has a reputation for good service.
+487
+have a religion
+488
+(1) a moral responsibility
+(2) the morals of Aesop’s Fables
+(3) public morals
+489
+(1) meet our safety standard
+(2) a standard size
+490
+bring prosperity to our country
+491
+face a serious economic crisis
+492
+(1) end racial prejudice
+(2) Don’t be prejudiced against Muslims.
+493
+(1) fight racial discrimination
+(2) Discrimination between L sounds and R sounds is difficult.
+494
+(1) do a lot of work for charity
+(2) give money to several (different) charities
+(3) hold a charity concert
+495
+(1) Tourism has brought great benefits to this village.
+(2) salary and other benefits
+(3) benefit from the new treatment
+(4) The fresh air will benefit you.
+496
+(1) work for social welfare
+(2) Parents are always concerned about their children’s welfare.
+(3) welfare benefits
+497
+the Polish community in the U.K.
+498
+(1) each individual’s right to privacy
+(2) individual action
+499
+(1) a government official
+(2) an official language
+500
+immigrants from India
+501
+(1) take part in volunteer activities
+(2) volunteer to do the dishes
+502
+interact well with other students
+503
+(1) contribute to world peace
+(2) contribute to global warming
+(3) contribute a great deal of money to the church
+504
+abolish capital punishment
+505
+The government should impose a total ban on cigarette advertising.
+506
+(1) have free access to a computer
+(2) access to the restrooms
+507
+(1) fulfill my duties
+(2) a 6 percent duty on imports
+508
+(1) I am responsible for what happens at school.
+(2) The typhoon was responsible for over 100 deaths.
+509
+(1) China’s one-child policy
+(2) It is my policy not to say bad things about others.
+(3) renew an insurance policy
+510
+I was elected a class representative.
+511
+(1) commerce and industry
+(2) the fashion industry
+(3) Industry is the mother of success.
+512
+my monthly income
+513
+The restaurant’s daily profit is about \$1,000.
+514
+pay taxes on my income
+515
+(1) This money will cover all your expenses.
+(2) at the expense of my health
+516
+pay back a debt of 100 dollars
+517
+(1) have a large deposit in the bank
+(2) pay a deposit on a house
+(3) a rich deposit of oil
+(4) deposit ¥10,000 in a bank
+518
+(1) Goods are delivered free of charge.
+(2) Who is in charge of this shop?
+(3) a charge against the company
+(4) charge 5,000 yen for a half-hour class
+(5) be charged with accepting bribes
+(6) charge my smartphone
+519
+(1) get a daily wage of \$100
+(2) wage a campaign
+520
+close down my inn because of the continuing recession
+521
+consume a large amount of electricity
+522
+(1) Don’t waste so much time on video games.
+(2) It is a waste of time and money.
+(3) industrial waste
+523
+(1) invest one million yen in stocks
+(2) He is invested with absolute authority.
+524
+(1) import beef from the U.S.
+(2) Imports slightly exceeded exports.
+525
+receive financial support
+526
+(1) hire movers to do all the work
+(2) hire a car
+527
+(1) employ minors
+(2) employ new technology
+528
+(1) resign as coach
+(2) resign my post
+529
+(1) qualify for bank loans
+(2) qualify as a teacher
+(3) a World Cup qualifying game
+530
+(1) assign that important job to him
+(2) be assigned to the head office
+531
+(1) my name, address, and occupation
+(2) be under occupation
+532
+(1) start a career as a doctor
+(2) during her long career as a teacher
+533
+(1) enter the legal profession
+(2) the medical profession
+534
+(1) an unemployment problem
+(2) Unemployment has fallen.
+535
+(1) look over the documents
+(2) document how this event happened
+536
+(1) the toy department
+(2) the English department
+(3) the U.S. State Department
+537
+(1) a branch of this bank
+(2) a branch of biology
+(3) Don’t break branches off the trees.
+538
+(1) a recommended retail price
+(2) The vinegar retails at 1,000 yen a bottle.
+539
+a colleague from work
+540
+(1) the tax system
+(2) the solar system
+541
+a wooden structure
+542
+study architecture
+543
+The new city hall is under construction.
+544
+(1) bodily functions
+(2) His heart is functioning normally.
+545
+(1) the surface of the moon
+(2) The rumor surfaced in the press.
+546
+learn about various aspects of Japanese culture
+547
+(1) sit on the edge of the bed
+(2) This knife has a sharp edge.
+(3) have the edge over my rival
+548
+(1) the makeup of the team
+(2) the unique makeup of each person
+(3) wear heavy makeup
+(4) take a makeup exam in Latin
+549
+(1) The audience consisted mainly of young people.
+(2) Happiness consists in contentment.
+550
+(1) Water is composed of hydrogen and oxygen.
+(2) compose a haiku
+(3) remain perfectly composed
+551
+(1) attach a file to an email
+(2) feel attached to this jacket
+552
+(1) connect the printer to my PC
+(2) Exercise is closely connected with your health.
+(3) connect to the internet
+553
+(1) These two events are closely related.
+(2) relate my adventures
+(3) cannot relate to his way of thinking
+554
+(1) associate brand names with high quality
+(2) Don’t associate with shady people.
+(3) work with my associates till nine
+555
+(1) stick posters on the wall
+(2) stick my head out of the window
+(3) stick to my principles
+556
+A thief broke into the building.
+557
+combat[fight] crime
+558
+his motive for the crime
+559
+severely punish him for breaking the rules
+560
+(1) violate international law
+(2) violate human rights
+561
+(1) In Japan, the current legal drinking age is 20.
+(2) seek legal advice
+562
+(1) fight with the enemy
+(2) enemy soldiers
+563
+(1) a conflict between two parties
+(2) a psychological conflict
+(3) This conflicts with his theory.
+564
+(1) compete with each other for good grades
+(2) compete in a half marathon
+565
+(1) Our team was completely defeated.
+(2) Japan’s defeat in World War II
+566
+Over 30 people fell victim to the terrorist attack.
+567
+remove an obstacle to an agreement
+568
+(1) Smoking does you harm.
+(2) harm his reputation
+569
+(1) invade our privacy
+(2) invade a neighboring country
+570
+endanger the lives of the passengers
+571
+(1) The meeting was temporarily interrupted by a blackout.
+(2) interrupt a speech with questions
+(3) Don’t interrupt.
+572
+(1) Ben’s sudden arrival spoiled our plans.
+(2) spoil the child
+573
+The football match attracted more than 10,000 spectators.
+574
+(1) one of my relatives
+(2) relative merits
+575
+(1) the flight’s departure
+(2) a departure from the norm
+576
+(1) get to my destination
+(2) Hawaii is a popular tourist destination.
+577
+by public transportation
+578
+(1) emergency vehicles
+(2) Poetry is the vehicle of my ideas.
+579
+How many pieces of baggage can I take on the airplane with me?
+580
+(1) fly to Zurich via Hong Kong
+(2) send a message to a friend via email
+581
+(1) Laziness leads to failure.
+(2) lead an easy life
+(3) What led you to do it?
+(4) The pencil lead has broken.
+582
+(1) The sun rises in the east.
+(2) a rise in sea levels
+583
+(1) This river flows into the Pacific.
+(2) the flow of conversation
+584
+(1) Japan’s economic bubble burst in the 1990s.
+(2) She burst out crying.
+585
+(1) The ice cream quickly melted.
+(2) melt the butter
+586
+(1) commute (to work) by train
+(2) My commute takes around one hour.
+587
+(1) accompany my boss to Germany
+(2) A cold is often accompanied by a fever.
+588
+emit greenhouse gas
+589
+(1) make great progress in English
+(2) As the meeting progressed, I grew more and more tired.
+590
+(1) advances in technology
+(2) The team advanced to the final.
+(3) an advance ticket
+591
+(1) deal with the drunk well
+(2) make a deal with the kidnapper
+592
+(1) handle stress well
+(2) Please do not handle the exhibits.
+(3) the handle of a mug
+593
+(1) treat children fairly
+(2) treat patients
+(3) Let me treat you to dinner tonight.
+(4) The trip was a real treat.
+594
+find a clue to his whereabouts
+595
+restrict the amount of carbohydrate
+596
+(1) limit class size to fifteen
+(2) put a limit on the number of participants
+597
+forbid employees to accept tips from customers
+598
+(1) impose a total ban on smoking in public places
+(2) ban the illegal downloading of music
+599
+(1) refuse to listen to him
+(2) flatly refuse the offer
+600
+(1) reject the idea
+(2) People in the village rejected him.
+601
+It is no use trying to persuade him to eat carrots.
+602
+(1) convince him that I am right
+(2) convince him to study hard
+603
+(1) His remark inspired me to study.
+(2) This novel was inspired by real events.
+604
+discourage her from buying expensive clothes
+605
+(1) promote healthy eating habits
+(2) get promoted to vice-president
+606
+boost the team’s morale
+607
+(1) Water expands when it freezes.
+(2) expand my business
+608
+(1) extend the deadline by one week
+(2) The meeting extended over five hours.
+609
+(1) Travel broadens your horizons.
+(2) After studying in New Zealand, my outlook on life has broadened.
+610
+(1) spread a handkerchief over my lap
+(2) The news spread rapidly.
+(3) the rapid spread of cholera
+611
+(1) tie up old books with some string
+(2) tie my shoelaces
+(3) fix my tie
+(4) parent-child ties
+612
+(1) fasten my seat belt
+(2) fasten my coat
+613
+(1) fix the camera to the tripod
+(2) fix the bike
+(3) fix lunch
+614
+(1) install a vending machine in the school cafeteria
+(2) install the app on my smartphone
+615
+(1) cannot resist buying new shoes
+(2) Stainless steel resists rust.
+616
+obey my parents
+617
+(1) engage in relief operations
+(2) engage with the kids
+(3) The puzzle engaged his interest all day.
+618
+(1) bump into a pile of books
+(2) bump into my ex-girlfriend in a supermarket
+619
+(1) bend down to pick up the pen
+(2) bend my knees
+(3) go around a bend
+620
+(1) The players hugged each other tightly.
+(2) give her a hug
+621
+(1) stare at a computer screen
+(2) give him a long, hard stare
+622
+(1) gaze at the ceiling
+(2) attract everybody’s gaze
+623
+(1) glance at the clock
+(2) have a glance at her
+624
+(1) glimpse her face
+(2) catch a glimpse of the singer
+625
+(1) stretch my arms
+(2) stretch to the horizon
+(3) a stretch of desert
+626
+(1) stumble over a rock
+(2) stumble across an old friend
+627
+(1) press the button
+(2) press money on him
+(3) freedom of the press
+628
+drag the table into the kitchen
+629
+(1) lean against the wall
+(2) lean forward over the handrail
+(3) a tall, lean man
+630
+(1) scratch my back
+(2) a scratch on her arm
+631
+(1) bow to each other
+(2) The singer gave a bow to the audience.
+632
+(1) She nodded and smiled.
+(2) nod off in class
+(3) give a slight nod
+633
+(1) He sighed saying, “You win.”
+(2) with a sigh of relief
+634
+(1) stretch and yawn loudly
+(2) hold back a yawn
+635
+Cover your mouth when you sneeze.
+636
+(1) bury a time capsule at the foot of the cherry tree
+(2) bury a dead cat in the garden
+637
+(1) perform difficult tasks
+(2) perform three plays
+(3) The star player performed well.
+638
+(1) adopt his plan
+(2) adopt a dog from an animal shelter
+639
+(1) escape from the burning house
+(2) escape injury[being injured]
+(3) look for an escape route
+640
+(1) His clothes were scattered all over the floor.
+(2) scatter in all directions
+641
+(1) fold the paper along the dotted line
+(2) fold up my clothes
+(3) with my arms folded
+(4) This chair folds flat.
+642
+(1) hang the washing on the pole
+(2) be hanged for murder
+(3) An old lamp was hanging from the ceiling.
+643
+(1) release the hostages
+(2) release his new album
+(3) release CO2[carbon dioxide]
+(4) the release of the prisoners
+644
+(1) strike him on the cheek
+(2) The earthquake struck the area.
+(3) A good idea struck me.
+(4) His plan struck me as impractical.
+(5) go on strike
+645
+(1) beat a drum
+(2) beat the world champion at chess
+646
+protect our skin from the sun
+647
+(1) twist a wire
+(2) twist my ankle
+648
+skip cram school
+649
+(1) Children should be exposed to different cultures.
+(2) expose a secret
+650
+(1) stir my coffee with a spoon
+(2) stir up childhood memories
+651
+(1) Don’t shake the bottle of soda water.
+(2) The powerful earthquake shook the town.
+(3) My hand began to shake.
+652
+polish my glasses with a piece of cloth
+653
+(1) attend my sister’s wedding
+(2) attend to his words
+(3) A nurse attended to his broken arm.
+654
+imitate the American teacher’s English
+655
+(1) conduct research
+(2) conduct electricity
+(3) a code of conduct
+656
+(1) struggle to bring up my children
+(2) a struggle for existence
+657
+(1) Kinkakuji Temple has burned down several times.
+(2) burn things in a fire
+658
+(1) cheat in an exam
+(2) cheat the woman out of money
+659
+participate in the National Sports Festival
+660
+believe that Santa Claus exists
+661
+Several problems arose.
+662
+(1) The accident occurred at this intersection at about 10 p.m.
+(2) A wonderful idea suddenly occurred to me.
+663
+(1) I was involved in a traffic accident.
+(2) be involved in child-rearing
+(3) Traveling abroad may involve danger.
+664
+This job requires many years’ experience.
+665
+The Japanese officials discussed the issue with their French counterparts.
+666
+(1) the advent of new technology
+(2) the Advent season
+667
+(1) maintain a proper work-life balance
+(2) maintain that it is true
+668
+(1) The meeting lasted (for) three hours.
+(2) A quality jacket will last (you) a long time.
+(3) for the last twenty days
+(4) the last person to be late
+(5) At last, she passed the exam.
+669
+(1) If your fever persists, you should see a doctor.
+(2) persist in causing trouble
+670
+(1) examine the old records
+(2) have my stomach examined
+671
+(1) I have gained five kilos.
+(2) gain valuable experience
+(3) for practical gain
+672
+obtain a work visa
+673
+(1) acquire a foreign language
+(2) acquire U.S. citizenship
+(3) acquire a software company
+674
+(1) search the house for my earrings
+(2) in search of the missing key
+675
+logical thinking
+676
+(1) study abroad on a scholarship
+(2) He is proud of his scholarship.
+677
+follow the on-screen instructions
+678
+(1) People’s lifestyles are often determined by their incomes.
+(2) I am determined to win the game.
+(3) determine the cause of the accident
+679
+conclude that the factory should be closed
+680
+distinguish sheep from goats
+681
+classify the books according to subject[their subject(s)]
+682
+(1) It is estimated that this shrine is over 500 years old.
+(2) give an estimate for fixing the roof
+683
+(1) organize my thoughts before speaking
+(2) organize an event
+684
+(1) Do you recognize me?
+(2) recognize that I was wrong
+685
+(1) You are supposed to take off your shoes at the door.
+(2) Suppose you got lost there. What would you do?
+686
+(1) assume that all people are the same
+(2) assume responsibility
+687
+(1) I don’t care about trivial matters.
+(2) care for orphans
+(3) medical care for the elderly
+688
+(1) Her parents approved of her marriage.
+(2) Congress approved the president’s plans.
+689
+(1) I noticed that there was a hole in my sock.
+(2) notice of a change of address
+690
+I am aware that my time on earth is limited.
+691
+(1) I was conscious of the fact that it was an important meeting.
+(2) He was still conscious when we arrived.
+692
+(1) The professor is concerned with environmental problems.
+(2) His book is concerned with environmental problems.
+(3) be concerned about her safety
+693
+(1) Zack was born in the U.S. but he regards Japan as his home.
+(2) be highly regarded as a singer
+(3) in this regard
+(4) Please give[send] my regards to Mr. Smith.
+694
+(1) We are fully committed to the project.
+(2) commit the words to memory
+(3) commit a foul
+695
+(1) I have never once doubted him.
+(2) I doubt that this diamond is real.
+(3) There’s no doubt that he was happy.
+696
+memorize the times tables
+697
+forgive him for what he said
+698
+(1) take cars for granted
+(2) grant permission to visit
+(3) obtain a grant
+699
+(1) I recalled that I had seen him cheating on the test.
+(2) recall cars due to an engine fault
+700
+(1) broaden my outlook on life
+(2) the economic outlook
+701
+(1) gain a fresh perspective
+(2) keep the situation in perspective
+702
+abandon my dream of studying abroad
+703
+(1) eliminate gender discrimination
+(2) be eliminated in the second round
+704
+(1) get rid of my old toys
+(2) get rid of cockroaches
+705
+(1) Illegally parked bicycles will be removed.
+(2) remove my hat
+706
+(1) develop natural resources
+(2) sufficient resources to survive
+(3) as a last resource
+707
+(1) conservation groups
+(2) the law of conservation of energy
+708
+(1) preserve endangered species
+(2) a well-preserved fossil
+709
+(1) natural disasters in Japan
+(2) My math test was a disaster!
+710
+(1) creatures from another planet
+(2) on the planet
+711
+the natural environment
+712
+(1) The sun appeared on the horizon.
+(2) Traveling broadens your horizons.
+713
+the ozone layer
+714
+organic agriculture
+715
+(1) the main crops in this area
+(2) this region’s rice crop
+(3) A new problem cropped up.
+716
+cultivate the soil
+717
+(1) pull up weeds
+(2) weed the garden
+718
+Pollen levels are high today.
+719
+He almost drowned, but luckily he was saved.
+720
+(1) This roof leaks.
+(2) leak secret information
+(3) a gas leak
+721
+(1) This town has a mild[harsh] climate.
+(2) the present economic climate
+722
+(1) ice crystals in the atmosphere
+(2) Our workplace has a friendly atmosphere.
+(3) re-enter the atmosphere
+723
+(1) according to the weather forecast
+(2) Snow is forecast for the weekend.
+724
+Kyoto is hot and humid in summer.
+725
+tropical rainforests
+726
+install solar panels on the roof
+727
+elephants and other endangered species
+728
+spray crops with pesticides
+729
+Dinosaurs became extinct millions of years ago.
+730
+(1) feed these goldfish
+(2) feed a family of five
+(3) Sheep feed on grass.
+731
+energetic boys and girls
+732
+A greedy child ate all the pies.
+733
+a brave firefighter
+734
+leave a generous tip
+735
+intellectual property
+736
+(1) Babies are curious about everything.
+(2) It is curious that we have not heard from her for days.
+737
+Children are very imaginative.
+738
+(1) I cannot afford to buy a new car.
+(2) Music affords me great pleasure.
+739
+Beth is eager to buy a fur coat.
+740
+Don’t be selfish!
+741
+(1) Her attitude suddenly became aggressive.
+(2) A successful businessperson needs to be aggressive.
+742
+Never be cruel to animals.
+743
+Lucy is addicted to her smartphone.
+744
+a stubborn old man
+745
+a dress with a bold design
+746
+(1) feel guilty about lying to her
+(2) He was guilty of cheating at playing cards.
+747
+(1) Jack is innocent of the crime.
+(2) an innocent girl
+748
+(1) make a sincere effort
+(2) express my sincere thanks
+749
+(1) Paul is modest about his success.
+(2) a modest house with a small garden
+750
+make a stupid mistake
+751
+Rick is indifferent to politics.
+752
+Japanese trains are extremely punctual.
+753
+My son is a coward when it comes to going to the dentist.
+754
+Each plane has to follow a precise route.
+755
+an accurate map
+756
+the proper use of chopsticks
+757
+(1) keep the office tidy
+(2) Tidy your room.
+758
+(1) an efficient method of transporting goods
+(2) an efficient accountant
+759
+(1) What you’re saying is reasonable.
+(2) at a reasonable price
+760
+(1) a historically significant event
+(2) a significant increase in sales
+761
+(1) Don’t waste your precious time.
+(2) precious metals
+762
+(1) Water is essential to living things.
+(2) the bare essentials
+763
+(1) make a fundamental change
+(2) advance from the fundamentals to the applications
+764
+The advantages outweigh the disadvantages.
+765
+(1) in a critical condition
+(2) be critical of the policy
+766
+(1) do serious damage to the environment
+(2) be serious about finding a job
+767
+(1) a highly complex process
+(2) a leisure complex
+(3) an inferiority complex
+768
+make things complicated
+769
+(1) the delicate question of salary
+(2) a delicate child
+770
+(1) write in plain English
+(2) a plain building
+(3) the Kanto Plain
+771
+It was obvious that she was unwell.
+772
+make remarkable progress
+773
+an outstanding shogi player
+774
+various ideas
+various kinds of information
+775
+the diversity of life on earth
+776
+(1) What sort of soap do you use?
+(2) I’m sort of tired today.
+(3) The watermelons are sorted according to size[their size(s)]．
+777
+have a marvelous memory
+778
+lead an active school life
+779
+(1) positive thinking
+(2) Are you positive?
+780
+(1) a pure wool blanket
+(2) pure air and water
+781
+make steady progress
+782
+Jim is flexible about everything.
+783
+a ripe mango
+784
+(1) His temperature remains stable.
+(2) a racehorse stable
+785
+the negative aspects of aging
+786
+a vague description
+787
+Steve is a little weird, isn’t he?
+788
+(1) a rough road
+(2) a rough idea of the plan
+(3) rough weather
+789
+(1) severe criticism
+(2) a severe injury
+790
+He is quite passive, and never speaks out.
+791
+(1) His effort was in vain.
+(2) in a vain attempt
+(3) a vain man
+792
+(1) a fake diamond
+(2) The picture was a fake.
+793
+It is risky to buy a used car from a private seller.
+794
+(1) an odd habit
+(2) a ticket with an odd number
+(3) an odd job
+(4) the odds of a plane crash
+795
+Doris is ignorant of the world.
+796
+(1) the contrast between the two
+(2) contrast two things
+(3) contrast with the previous results
+797
+(1) a valid reason
+(2) This passport is valid for ten years.
+798
+collect rare stamps
+799
+(1) feel more relaxed in casual clothes
+(2) a casual remark
+800
+(1) This T-shirt is available in all sizes.
+(2) Mr. Rogers is available today.
+801
+(1) gain practical experience
+(2) a practical training system
+802
+(1) an abstract work of art
+(2) an abstract of this paper
+803
+brand-new climbing boots
+804
+(1) buy secondhand clothes cheaply
+(2) secondhand news
+805
+(1) rapid economic growth
+(2) shoot the rapids in our canoe
+806
+There is an urgent need for more nursery schools.
+807
+(1) a shallow bathtub
+(2) a shallow speech
+808
+(1) a sharp increase in prices
+(2) his sharp tongue
+(3) a sharp knife
+(4) at ten (o’clock) sharp
+809
+(1) The supporters stayed calm.
+(2) Try and calm down.
+(3) The doctor used medicine to calm him down.
+810
+swim naked in the river
+811
+(1) I am independent of my parents.
+(2) run as an independent
+812
+(1) a tense atmosphere in the waiting room
+(2) The examinees looked tense.
+(3) the present tense
+813
+(1) a narrow mountain path
+(2) narrow my eyes
+814
+The seat next to mine was vacant.
+815
+(1) have vivid memories of my time in Sydney
+(2) a vivid blue sky
+816
+(1) the awkward movements of the robot
+(2) After I laughed out loud, there was an awkward silence.
+(3) awkward questions like “Where do babies come from?”
+817
+(1) Historians try to be objective.
+(2) Our main objective is to help the homeless.
+818
+(1) manual work
+(2) switch to manual operation
+(3) a computer manual
+819
+(1) The twins are very alike.
+(2) Children and parents alike can enjoy this book.
+820
+(1) a custom that is alien to me
+(2) alien cultures
+821
+Women tend to count calories more than men do.
+822
+Masato has trained so hard that he deserves to win.
+823
+glass fragments
+824
+(1) a wide range of topics
+(2) Their ages range from seven to eleven.
+825
+(1) do business on a large scale
+(2) step on the scale(s)
+(3) remove scales from a fish
+826
+(1) This custom is unique to Japan.
+(2) Her voice is totally unique.
+827
+(1) a particular situation
+(2) I am particular about pillows.
+(3) Nothing in particular.
+828
+a typical Japanese-style breakfast
+829
+(1) the general public
+(2) General Grant
+830
+the lives of ordinary people
+831
+(1) Middle-aged and older people account for 70％ of the group.
+(2) Stress accounts for his failure.
+(3) by her account
+(4) open a bank account
+832
+calculate this month’s expenses
+833
+(1) Please measure your blood pressure.
+(2) His waist measures over a meter.
+(3) take drastic measures to pass the bill
+834
+(1) Educational standards are declining.
+(2) decline his invitation to dinner
+(3) a sharp decline in unemployment
+835
+(1) Let’s split the bill.
+(2) The issue split the church.
+(3) split into three groups
+(4) a split in the party
+836
+(1) the volume of a cylinder
+(2) turn down the volume on the TV
+(3) an encyclopedia in 30 volumes
+837
+(1) The proportion of boys to girls in my school is five to one.
+(2) a large proportion of the audience
+(3) a dam of great proportions
+838
+(1) two dozen eggs
+(2) dozens of people
+839
+(1) a large amount of fat
+(2) My debts amount to \$200.
+(3) Our ideas amount to the same thing.
+840
+(1) a huge mass of data
+(2) a movie aimed at the masses
+(3) a mass of concrete
+(4) the mass of our solar system
+(5) go to Mass
+841
+There is a water shortage in this area.
+842
+an enormous amount of time
+843
+(1) in my spare time
+(2) Could you spare me a few minutes?
+(3) spare no expense
+844
+(1) arrange for someone to drive her home
+(2) arrange the documents according to size[their size(s)]
+845
+(1) adapt to a new school life
+(2) adapt the menu to customers’ needs
+846
+(1) This sweater matches your skirt.
+(2) No one can match her in tennis.
+(3) He is no match for the champion.
+847
+(1) This dress fits you.
+(2) walk every morning to keep fit
+(3) This mushroom is not fit to eat.
+848
+(1) An emergency has arisen.
+(2) an emergency room(ER)
+849
+(1) on this occasion
+(2) keep the dress for special occasions
+850
+an accidental meeting
+851
+(1) the current energy crisis
+(2) according to a current rumor
+(3) a 10 amp electrical current
+852
+a temporary license
+853
+a permanent member of the U.N. Security Council
+854
+the previous morning
+855
+(1) the former and the latter
+(2) a former colony of Britain
+856
+(1) contemporary literature
+(2) Shakespeare was contemporary with Tokugawa Ieyasu.
+(3) We were contemporaries at high school.
+857
+Have you seen him lately?
+858
+(1) immediately after breakfast
+(2) immediately behind the driver
+859
+The deadline for entries is next Monday.
+860
+decades of research
+861
+(1) supply people with drinking water
+(2) supply and demand
+862
+(1) AI has replaced humans in many fields.
+(2) replace the worn tire with a new one
+863
+(1) exchange Japanese yen for U.S. dollars
+(2) go abroad on a student exchange program
+864
+(1) substitute honey for sugar
+(2) substitute for her
+(3) a substitute national holiday
+(4) There is no substitute for experience.
+865
+(1) submit an application form
+(2) submit to authority
+866
+(1) an alternative to nuclear power
+(2) There is no other alternative.
+(3) alternative energy sources
+867
+(1) deliver pizzas
+(2) deliver his inaugural address
+868
+(1) enclose several photos
+(2) be enclosed by high walls
+869
+put a stamp on the envelope
+870
+(1) play tricks on Kevin
+(2) use cheap tricks to get promoted
+(3) teach a dog some tricks
+(4) learn the tricks of the trade
+(5) trick him out of his money
+871
+(1) carry a heavy load on my back
+(2) be loaded with timber
+872
+(1) the contents of her bag
+(2) I’m content with my current job.
+873
+(1) a survey of 2,000 households
+(2) do household chores
+874
+(1) antibactérial goods
+(2) Walking will do you good.
+(3) a good many hours
+875
+(1) spend a lot of money on luxuries
+(2) a luxury hotel
+876
+(1) Do you accept credit cards?
+(2) All the credit goes to him.
+(3) cannot get credits simply by attending class
+(4) He is credited with that invention.
+877
+a survey using a questionnaire
+878
+(1) make a reservation under the name of Sophie
+(2) have reservations about the proposal
+879
+make a fuss about trivial things
+880
+(1) the reward for the job
+(2) reward children for behaving well
+881
+have a farewell party
+882
+(1) receive a warm reception
+(2) leave the key at the reception desk
+(3) The phone reception is not good here.
+883
+(1) a large portion of roast beef
+(2) eat two portions of spaghetti
+(3) a portion of his income
+884
+(1) cook, clean, and do the laundry
+(2) bring the laundry in
+(3) a coin(-operated) laundry
+885
+(1) I’ll just take a little nap.
+(2) nap after lunch
+886
+(1) I woke up at six a.m., but did not get up.
+(2) Wake me up at five a.m.
+887
+a soft drink vending machine
+888
+(1) a local grocery (store)
+(2) put my groceries in a plastic bag
+889
+(1) I have an appointment to see the dentist at five.
+(2) the appointment of new ministers
+890
+(1) You’d better consult your doctor.
+(2) consult a dictionary
+(3) consult with a friend about study methods
+891
+(1) Koyasan is registered as a World Heritage Site.
+(2) register for the first semester
+(3) register at the reception desk
+(4) a class register
+892
+(1) dye my hair brown
+(2) an acid dye
+893
+(1) subscribe to the magazine
+(2) cannot subscribe to that opinion
+894
+(1) Freedom of speech is guaranteed under the Constitution of Japan.
+(2) a PC with a one-year guarantee
+895
+(1) wipe the table
+(2) The entire village was wiped out by the tornado.
+896
+(1) sweep the floor with a broom
+(2) The flood swept away the bridge.
+897
+(1) transfer at Rome
+(2) transfer to the London branch
+(3) be transferred to another department
+(4) transfer 100,000 yen to his bank account
+898
+(1) They have divorced.
+(2) divorce my wife
+(3) a rise in the divorce rate
+899
+A terrible fate awaited them.
+900
+It was his destiny to save his nation.
+901
+ice cream with a green tea flavor
+902
+(1) the perfume of roses
+(2) wear a cheap perfume
+903
+(1) the ingredients of lasagne
+(2) the essential ingredient of a great team
+(3) active ingredients in these cosmetics
+904
+(1) a bitter experience
+(2) feel bitter about the way I have been treated
+905
+prefer an aisle seat to a window seat
+906
+(1) keep track of my schedule
+(2) This train leaves from track 5.
+(3) track the plane with radar
+907
+an election district
+908
+(1) indoor sports facilities
+(2) have a great facility for language
+909
+(1) line up in order of height
+(2) I am scared of heights.
+(3) at the height of the tourist season
+910
+a distant island
+911
+(1) New Mexico is located 2,240 meters above sea level.
+(2) locate the restaurant on the map
+912
+occupy two seats on the train
+913
+a mansion surrounded by red brick walls
+914
+(1) classical music
+(2) classical literature
+915
+an advanced civilization
+916
+the cultural heritage of Japan
+917
+(1) a film script
+(2) in Arabic script
+(3) try to read his badly written scripts
+918
+a Japanese folk tale
+919
+(1) the Nobel Prize in Literature
+(2) the medical literature
+920
+9/11 was a terrible tragedy.
+921
+learn a lot of poetry by heart
+922
+a biography of Helen Keller
+923
+(1) the term “digital native”
+(2) the autumn term
+(3) I am on good terms with her after our divorce.
+(4) I’ll only take the job on my own terms.
+924
+As the proverb goes[says], time flies.
+925
+speak in the Kansai dialect
+926
+He speaks fluent Spanish.
+927
+(1) translate a sentence literally
+(2) Anger can translate into violence.
+928
+(1) Obesity is defined as a BMI of 30 or above.
+(2) define our duties
+929
+(1) interpret his silence as a refusal
+(2) interpret foreign languages
+(3) I’ll interpret for you.
+930
+(1) quote a passage from the Bible
+(2) quote \$100 for this table
+(3) a quote from a paper
+(4) the original quote
+931
+The word bōnen-kai literally means “a forget-the-year party.”
+932
+(1) Research indicates that the medicine can be harmful to children.
+(2) indicate a place on a map
+933
+reveal a secret to her
+934
+announce the results of the election
+935
+(1) The interview with him was broadcast live.
+(2) watch a live broadcast of a baseball game
+936
+(1) prove (that) it is false
+(2) The rumor proved (to be) true.
+937
+advertise the concert
+938
+Let me clarify my point.
+939
+(1) seek specialist advice
+(2) seek to achieve a goal
+940
+(1) entertain an audience
+(2) entertain them with Italian cuisine
+941
+The clown amused us all.
+942
+The pop star’s marriage attracted media attention.
+943
+I was fascinated by the Sagrada Familia.
+944
+(1) I was absorbed in a book.
+(2) absorb water
+945
+(1) I am very fond of ramen.
+(2) bring back fond memories
+946
+Oh! You scared me!
+947
+(1) I was alarmed to hear a man shout.
+(2) cry out in alarm
+948
+Sam amazed me with his cooking skills.
+949
+Her habit of biting her nails irritates me.
+950
+(1) The news upset her.
+(2) upset the environmental balance
+(3) be upset about a friend’s death
+951
+(1) What puzzles me is why she can’t understand me.
+(2) a 2,000-piece jigsaw puzzle
+952
+(1) His reply confused me.
+(2) confuse Nancy with her twin sister
+953
+I was bored with his long speech.
+954
+(1) I felt frustrated because I could not express myself well.
+(2) His plan was frustrated by a lack of money.
+955
+I was disappointed with the soccer game.
+956
+I was embarrassed about using the wrong fork at dinner.
+957
+I’m ashamed of hurting her feelings.
+958
+feel uneasy about living alone
+959
+Please do not hesitate to contact me if you have any questions.
+960
+I was reluctant to go with him.
+961
+The little girl was trembling with fear.
+962
+(1) boast about how clever my son is
+(2) Our school boasts a long history of 110 years.
+963
+be jealous of his promotion
+964
+(1) envy him for his wealth
+(2) feel envy at her success
+965
+(1) yell at the children to be quiet
+(2) let out a yell of delight
+966
+(1) respect Gandhi
+(2) respect his judgement
+(3) a deep respect for the aged
+(4) differ in this respect
+967
+a deep sense of despair
+968
+show my emotions
+969
+(1) have deep sympathy for the victims
+(2) be in sympathy with his opinion
+970
+(1) It’s a shame that you didn’t see that movie.
+(2) To my shame, I lied to him.
+971
+(1) boost my confidence
+(2) I have great confidence in my staff.
+972
+have the courage to say no
+973
+have a passion for music
+974
+experience the joys and sorrows of life
+975
+completely ignore him
+976
+His jokes offended Irish people.
+977
+The rainy weather depressed me.
+978
+(1) I owe my success to him.
+(2) I owe 2,000 yen to him.
+I owe him 2,000 yen.
+979
+(1) overcome my fear of snakes
+(2) fear that we may not receive a pension
+(3) fear that it will rain tomorrow
+980
+a method for reducing stress
+981
+(1) receive a great deal of media attention
+(2) What size shirt do you wear ― small, medium, or large?
+982
+(1) a means of communication
+(2) live beyond my means
+983
+You are correct to some extent.
+984
+It’s extremely hot outside.
+985
+(1) the total cost
+(2) a total stranger
+(3) The total comes to 50 dollars.
+986
+(1) Our customers are largely women.
+(2) largely because of its beauty
+987
+get moderate exercise
+988
+feel somewhat sad
+989
+a subtle difference in meaning
+990
+(1) It will take two weeks, possibly longer.
+(2) I cannot possibly solve this problem.
+991
+After changing jobs many times, I eventually found a job in a bank.
+992
+Rich people are not necessarily happy.
+993
+talk frankly with a friend
+994
+Ironically, my car was stolen right in front of the police station.
+995
+Smoking is bad for you. Moreover, it costs a lot.
+996
+(1) Hurry up; otherwise you’ll be late.
+(2) This room is small but otherwise perfect.
+(3) They say that the movie is wonderful, but I think otherwise.
+997
+regardless of gender, race, or nationality
+998
+(1) This ring is worth over two million dollars.
+(2) The film is worth seeing.
+(3) \$100,000 worth of damage
+999
+(1) according to a public poll
+(2) Charges vary according to size.
+1000
+The soccer match was held, despite the heavy rain.
+1001
+(1) propose a new program
+(2) get down on my knee to propose to her
+1002
+(1) dismiss his proposal as unrealistic
+(2) dismiss the employees
+1003
+(God) bless you!
+1004
+his glory days as a college basketball star
+1005
+(1) compliments on his shoes
+(2) compliment her on her new hairstyle
+1006
+(1) the wedding feast
+(2) This movie festival is a feast for cinema-goers.
+1007
+(1) He declared that he was innocent.
+(2) Do you have anything to declare?
+1008
+(1) highlight the issue of global warming
+(2) the highlight of the show
+1009
+Alex implied that he would resign.
+1010
+recite a poem
+1011
+(1) the sun’s rays
+(2)take an X-ray (examination)
+(3) a ray of hope
+1012
+The workers were exposed to radiation.
+1013
+laboratory experiments
+1014
+Water is made up of oxygen and hydrogen.
+1015
+a water molecule
+1016
+(1) a chemical compound
+(2) “Duty-free” is a compound word.
+1017
+(1) nerve tissue
+(2) take a tissue
+1018
+(1) remove the cancerous cells
+(2) a fuel cell
+(3) spend a week in a cell
+1019
+the gene for black hair
+1020
+(1) a cancer-causing substance
+(2) a rumor with no substance
+1021
+(1) solid fuel
+(2) solid gold
+(3) change from solids to liquids
+1022
+(1) Jupiter’s sixth satellite
+(2) a communications satellite
+1023
+(1) the moon’s orbit around the earth
+(2) The earth takes one year to orbit the sun.
+1024
+(1) launch a Sun probe
+(2) launch a campaign against smoking
+(3) the launch of a new product
+1025
+(1) make an attempt to break his record
+(2) attempt to escape
+1026
+(1) have a remarkable capacity to learn language
+(2) be packed to capacity
+1027
+(1) This factory is capable of producing 100 cars per hour.
+(2) a capable attorney
+1028
+(1) I have attained my ideal weight.
+(2) attain the age of 18
+1029
+(1) make a desperate effort to succeed
+(2) a desperate shortage of water
+1030
+She dedicated herself to her work.
+1031
+(1) Do you feel any pain?
+(2) take pains to improve my image
+1032
+(1) work under a lot of strain
+(2) strain a muscle in my leg
+1033
+(1) a remedy for colds
+(2) a remedy for unemployment
+1034
+buy medicine at a nearby pharmacy
+1035
+(1) emergency physicians
+(2) the Royal college of Physicians
+1036
+eating disorders
+1037
+Terry is three-months pregnant.
+1038
+a clinical test
+1039
+(1) heal people by laying my hands on their bodies
+(2) The injury will heal quickly.
+1040
+My dog was infected with a virus.
+1041
+twist my ankle
+1042
+stick up my thumb
+1043
+I’ve got a pimple on my forehead.
+1044
+stick out my chin
+1045
+(1) have a chest X-ray examination
+(2) a large wooden chest
+1046
+early detection of breast cancer
+1047
+the heart and the lungs
+1048
+(1) wait for an organ transplant
+(2) play the organ
+1049
+(1) have good[normal, poor] vision
+(2) his vision for Japan’s future
+(3) a leader with vision
+1050
+a model of the human skeleton
+1051
+(1) lose all sensation in my toes
+(2) I had the sensation that I was being followed.
+1052
+(1) Does the restaurant have a dress code?
+(2) write in code
+1053
+the agenda for today’s meeting
+1054
+fight for liberty and equality
+1055
+the International Olympic Committee
+1056
+(1) a crime against humanity
+(2) a student of the humanities
+(3) a teacher of deep humanity
+1057
+in the history of mankind
+1058
+(1) an authority on orthodóntics
+(2) someone in authority
+(3) the school authorities
+1059
+have a strong sense of justice
+1060
+have[buy] health insurance
+1061
+suffer financial hardship
+1062
+live below the poverty line
+1063
+The kitchen is in chaos.
+1064
+in isolation from society
+1065
+a wine-producing region
+1066
+(1) There is no proof that she was at home at that time.
+(2) a waterproof watch
+1067
+My microwave oven was under warranty, so the repair was free.
+1068
+(1) in principle
+(2) a guiding principle in my life
+1069
+the origin of life on Earth
+1070
+(1) a perfect setting for a picnic
+(2) the setting for the novel
+1071
+(1) a mission to Saturn
+(2) dispatch a mission to North Korea
+(3) a Christian mission
+1072
+(1) the outline of the new project
+(2) The cost was projected to be 100 million dollars.
+(3) be projected onto a big screen
+1073
+put up a monument
+1074
+a revolution in health care
+1075
+(1) sign a contract with the team
+(2) contract a loan
+(3) contract a killer virus
+1076
+improve the tourism infrastructure
+1077
+(1) negotiate with kidnappers
+(2) negotiate a trade agreement
+1078
+We all cooperated in preparing for the cultural festival.
+1079
+(1) restore peace in the Middle East
+(2) restore the old church
+1080
+Our school was founded in 1918.
+1081
+the Conservative Party
+1082
+(1) international affairs
+(2) the spy affair
+(3) a triangular love affair
+1083
+(1) the Central Intelligence Agency(CIA)
+(2) a travel agency
+1084
+the city council
+1085
+(1) the animal kingdom
+(2) the United Kingdom
+1086
+the People’s Republic of China
+1087
+the fall of the Roman Empire
+1088
+give economic aid to developing countries
+1089
+the government’s educational reform(s)
+1090
+(1) the foreign minister
+(2) a Baptist minister
+1091
+Summon[dissolve] a parliament
+1092
+(1) the issue of the Northern Territories
+(2) Dogs use urine to mark their territory.
+1093
+(1) recent opinion polls
+(2) go to the polls
+(3) poll 30,000 votes
+1094
+(1) make a fortune in real estate
+(2) tell his fortune with playing cards
+1095
+(1) intellectual property
+(2) the property of dissolving in water
+(3) a fence marking the property’s boundaries
+1096
+(1) manage funds effectively
+(2) the International Monetary Fund(IMF)
+(3) The museum is funded by local people.
+1097
+(1) make money on the stock market
+(2) goods in stock
+1098
+(1) manual labor
+(2) skilled labor
+(3) go into labor
+1099
+(1) stop overworking
+(2) overwork the employees
+(3) Overwork made him ill.
+1100
+(1) a law firm
+(2) I am a firm believer in fate.
+(3) firm muscles
+1101
+(1) a union member
+(2) a union of two cities
+(3) the former Soviet Union
+1102
+(1) school administration
+(2) municipal administration
+(3) the Trump administration
+1103
+(1) a secretary to the president
+(2) the Secretary General
+1104
+the editor of The Japan News
+1105
+(1) The lawyer met a client yesterday.
+(2) one of our oldest clients
+1106
+(1) recruit a new band member
+(2) a training camp for recruits
+1107
+(1) on the basis of a new theory
+(2) The wages are paid on a weekly basis.
+1108
+(1) a key element of his success
+(2) be exposed to the elements
+(3) an element of truth
+1109
+(1) Fifty states constitute the USA.
+(2) The rise in internet crime constitutes a threat to society.
+1110
+unify the country
+1111
+(1) combine a diet with exercise
+(2) Hydrogen and oxygen combine to form water.
+1112
+(1) unite in fighting poverty
+(2) Our party is closely united.
+1113
+(1) a strong link between reading and academic success
+(2) Physical health is closely linked to mental health.
+1114
+Your arguments are not relevant to this discussion.
+1115
+(1) a brutal murder
+(2) a murder case
+(3) The king was murdered.
+1116
+(1) arrest a man for shoplifting
+(2) go into cardiopulmonary arrest
+1117
+Eric is in prison.
+1118
+(1) fight against vice on the streets
+(2) Gambling is his only vice.
+(3) the vice president
+1119
+(1) the only witness to the murder
+(2) give[bear] witness
+(3) witness the accident
+1120
+The bullet passed through his right leg.
+1121
+a double-edged sword
+1122
+(1) The wound still hurts.
+(2) wounded soldiers
+1123
+(1) her triumph in the election
+(2) Virtue always triumphs over vice.
+1124
+use military forces
+1125
+a strategy for winning the game
+1126
+(1) The Normans conquered England in 1066.
+(2) conquer my fear of the dark
+1127
+learn karate to defend myself
+1128
+Donald is dominated by his wife.
+1129
+(1) The pirates robbed the ship.
+(2) They robbed her of her handbag.
+1130
+Diana was deprived of her civil rights.
+1131
+(1) The city was devastated by a big earthquake.
+(2) He was devastated by the news of her death.
+1132
+(1) crash into the barrier
+(2) The plane crashed and caught fire.
+(3) the site of the plane crash
+1133
+Steep stairs can be a hazard for elderly people.
+1134
+clear space debris
+1135
+a war orphan
+1136
+(1) free the slaves
+(2) a slave to work
+1137
+(1) an old acquaintance
+(2) have some acquaintance with Latin
+1138
+a wine merchant
+1139
+(1) Parking spaces are for residents only.
+(2) a foreign resident of Japan
+(3) be resident in Tokyo
+1140
+(1) passengers and crew on the plane
+(2) a camera crew
+1141
+(1) Police chased the stolen car.
+(2) After a long chase, I finally caught the thief.
+1142
+(1) First, please proceed to Gate 3.
+(2) He took off his jacket and proceeded to untie his shoelaces.
+1143
+Childhood memories fade as time passes.
+1144
+(1) Salt dissolves in hot water.
+(2) dissolve salt in hot water
+(3) dissolve the Diet
+1145
+(1) float on the sea
+(2) float a raft on the river
+1146
+(1) Oil does not sink in water.
+(2) sink enemy ships
+(3) unwashed dishes in the sink
+1147
+(1) The ball bounced over the wall.
+(2) My email was bounced back.
+1148
+(1) transform the old house into a restaurant
+(2) This car can transform into a robot.
+1149
+(1) a paradigm shift
+(2) work on the night[day] shift
+1150
+genetically modified(GM) foods
+1151
+revise the education system
+1152
+enhance my aesthetic sense
+1153
+lower the voting age from 20 to 18
+1154
+make a voyage around the world
+1155
+(1) confirm the booking
+(2) confirm his theory
+1156
+Please ensure that you leave nothing behind.
+1157
+(1) address an environmental problem
+(2) address the nation
+(3) an opening address
+(4) the sender’s address
+1158
+(1) a new approach to teaching languages
+(2) approach the problem carefully
+1159
+(1) resolve the problem on my own
+(2) After his divorce, he resolved to remain single for the rest of his life.
+1160
+(1) settle the dispute
+(2) settle a bag on my shoulder
+(3) settle (down) in Brazil
+(4) settle on a name for our new dog
+1161
+enrich the soil
+1162
+(1) warn him to follow the rules
+(2) warn of global warming
+1163
+(1) The older kids forced him to shoplift.
+(2) the forces of nature
+1164
+(1) appeal to our emotions
+(2) have a wide appeal among young people
+(3) a UN appeal for a ceasefire
+1165
+receive hearty applause
+1166
+(1) A fish leapt out of a pond.
+(2) by[in] leaps and bounds
+1167
+(1) grab him by the neck
+(2) grab a hamburger for lunch
+1168
+(1) seize her by the shoulder
+(2) seize drugs
+1169
+(1) cast a net around a school of tuna
+(2) cast a new light on the problem
+(3) cast him in the part of Romeo
+1170
+(1) stun him with a blow
+(2) be stunned at[by] the news
+1171
+(1) a beautifully illuminated castle
+(2) illuminate the difficult issue
+1172
+uncover a scandal
+1173
+mend a tear in my jacket
+1174
+react angrily to the news
+1175
+endure years of suffering
+1176
+bind two communities together
+1177
+(1) encounter a bear in the woods
+(2) encounter serious problems
+(3) my first encounter with her
+1178
+(1) trace a missing person
+(2) trace my family tree back 100 years
+(3) disappear without trace
+1179
+undergo cosmetic surgery
+1180
+(1) a sealed container
+(2) Could you put your personal seal here?
+1181
+Many words have been incorporated into English from Latin.
+1182
+(1) emerge from the darkness
+(2) Japan emerged as a modern state.
+1183
+(1) How will that drama unfold?
+(2) unfold a map
+1184
+(1) This word derives from Latin.
+(2) derive pleasure from reading
+1185
+generate electricity
+1186
+Every child possesses a range of abilities.
+1187
+retain her beauty
+1188
+(1) secure a window seat
+(2) feel secure about the future
+1189
+(1) The monkey that escaped from the zoo was captured.
+(2) avoid capture
+1190
+(1) monitor my blood pressure
+(2) a high-resolution monitor
+1191
+(1) investigate the ecology of eels
+(2) investigate the murder case
+1192
+detect a small amount of drug
+1193
+(1) an inquiry into his background
+(2) receive inquiries from several companies
+1194
+(1) specialize in business administration
+(2) specialize in imported groceries
+1195
+the first semester
+1196
+Biology is the scientific study of living things.
+1197
+the ecology of jellyfish
+1198
+(1) the philosophy of Aristotle
+(2) my philosophy of life
+1199
+a great discovery in geography
+1200
+(1) educational institutions
+(2) social institutions such as marriage
+1201
+(1) the faculty of hearing
+(2) the Faculty of Engineering
+(3) a faculty meeting
+1202
+(1) an intermediate course
+(2) Gray is intermediate between black and white.
+1203
+the notion that smoking is cool
+1204
+the concept of time
+1205
+(1) sit in Zen meditation
+(2) meditation on my life
+1206
+(1) an insight into human nature
+(2) a woman of great insight
+1207
+(1) act with caution
+(2) Caution! Roadworks!
+(3) The coach cautioned all the players.
+1208
+(1) against my will
+(2) make a will
+1209
+consider other options
+1210
+I was both excited and worried at the prospect of becoming a father.
+1211
+cherish the memories of that day
+1212
+intend to see the movie
+1213
+(1) The police suspect that she stole the money.
+(2) We suspect that man.
+(3) the prime suspect
+1214
+(1) identify the fingerprints
+(2) Never identify happiness with money.
+(3) identify with that character
+1215
+(1) Parking is not permitted here.
+(2) a work permit
+1216
+acknowledge the need for change
+1217
+(1) perceive the discovery as a major breakthrough
+(2) perceive a change in his expression
+1218
+evaluate the employees’ performances
+1219
+(1) cultivate the land
+(2) cultivate a relationship with her
+(3) cultivate a sense of beauty
+1220
+(1) sit in the shade
+(2) “Shade” has several shades of meaning.
+1221
+feel a sea breeze
+1222
+(1) the Sahara Desert
+(2) She deserted her children.
+1223
+The dense fog cleared.
+1224
+Moisture is essential for keeping your skin youthful.
+1225
+My shirt is still damp.
+1226
+follow a path to the mountaintop a path to success
+1227
+(1) a hiking trail
+(2) be on the trail of a bear
+(3) Hurricane Noel left a trail of destruction behind it.
+1228
+(1) a mountain stream
+(2) an endless stream of visitors
+1229
+(1) The tide is in[out].
+(2) go with the tide of the times
+1230
+coral reef
+1231
+the natural habitat of sea lions
+1232
+That volcano erupted last year.
+1233
+(1) work in a coal mine
+(2) lay mines
+1234
+(1) One swallow does not make a summer.
+(2) swallow a capsule
+1235
+(1) weave a web
+(2) via the Web
+1236
+I was bitten by a mosquito.
+1237
+cattle, sheep, and other domestic animals
+1238
+a lost kitten
+1239
+microscopic organisms
+1240
+the wildlife of the Galapagos Islands
+1241
+the lion, the king of beasts
+1242
+great apes
+1243
+(1) a flock of crows
+(2) Birds of a feather flock together.
+1244
+inject a medicine into a vein
+1245
+(1) Rabbits breed all year round.
+(2) breed sheep for the market
+(3) Poverty breeds terrorism.
+(4) Shibainu is my favorite breed.
+1246
+(1) The virus can reproduce rapidly.
+(2) reproduce bacteria
+(3) permission to reproduce the cartoon
+1247
+a talkative taxi driver
+1248
+(1) make an earnest effort
+(2) work in earnest
+1249
+a diligent student
+1250
+(1) the country’s principal exports
+(2) the principal’s office
+1251
+(1) the prime minister of Japan
+(2) 1 is not a prime number.
+1252
+a definite answer
+1253
+It was evident that he was not telling the truth.
+1254
+(1) The statue stood in a prominent position.
+(2) a prominent Japanese scientist
+1255
+a marked change in his behavior
+1256
+(1) the grace of the dancer
+(2) say grace before meals
+1257
+(1) have enormous charm
+(2) wear a good-luck charm
+1258
+(1) a fancy French restaurant
+(2) I fancy some cheesecake.
+(3) I fancy that I have seen him.
+1259
+make a rational decision
+1260
+a magnificent view of Mt. Fuji
+1261
+(1) Your bike is superior to mine.
+(2) his immediate superior
+1262
+a loyal supporter of the team
+1263
+That fish looks horrible but tastes terrific.
+1264
+lead a miserable life
+1265
+(1) a dull TV program
+(2) a dull knife
+(3) a dull pain in my back
+1266
+leave a nasty taste in my mouth
+1267
+Have you gone insane?
+1268
+I believe that lowering the voting age is a ridiculous idea.
+1269
+rotten eggs
+1270
+That clothing shop is notorious for its poor quality.
+1271
+(1) an evil spirit
+(2) Racism is a social evil.
+1272
+(1) make a mess of the room
+(2) Don’t mess with me!
+1273
+(1) a vast palace
+(2) a vast amount of money
+1274
+a huge elephant
+1275
+a tiny hole in the wall
+1276
+(1) a perfect sphere
+(2) his achievements in the diplomatic sphere
+1277
+(1) a strip of paper
+(2) strip him of his rank
+(3) strip (down) to the waist
+1278
+(1) a blood vessel in the brain
+(2) a cargo[fishing, passenger] vessel
+1279
+(1) internal organs
+(2) the internal problems of Japan
+1280
+(1) a mobile society
+(2) Call me on my mobile.
+1281
+(1) climb steep stone steps
+(2) a steep price rise
+1282
+intense pressure to succeed
+1283
+an inevitable result
+1284
+(1) a demilitarized neutral zone
+(2) carbon neutral
+1285
+(1) have a brief conversation with her
+(2) in brief
+1286
+(1) Her arms were bare.
+(2) the bare necessities of life
+1287
+(1) promote mutual understanding
+(2) a mutual friend
+1288
+(1) a potential customer
+(2) That child actor has a lot of potential.
+1289
+(1) a tough soldier
+(2) have a tough time
+1290
+conventional weapons
+1291
+the Supreme Court
+1292
+Peter resembles his father in every way.
+1293
+(1) Roger is not stupid; on the contrary, he is a genius.
+(2) contrary to popular belief
+(3) evidence to the contrary
+1294
+fall into the same category
+1295
+limit the scope of our activities
+1296
+(1) a given period of time
+(2) Given the situation, you did well.
+1297
+(1) a custom peculiar to Japan
+(2) a peculiar smell of garlic
+1298
+sufficient food for everyone
+1299
+on numerous occasions
+1300
+(1) a substantial breakfast
+(2) a substantial workshop
+1301
+The family is the smallest unit of society.
+1302
+two meters in diameter
+1303
+reading, writing, and arithmetic
+1304
+Quality is more important than quantity.
+1305
+a vitamin deficiency
+1306
+This will cost a maximum of 1,000 dollars.
+1307
+a bunch of flowers
+1308
+lessen the risk of human error
+1309
+the dawn of a new era
+1310
+(1) have a Q&A session
+(2) during the Diet session
+(3) a recording session
+1311
+(1) begin to speak after a long pause
+(2) pause and look up
+1312
+(1) the annual report
+(2) an annual membership fee
+1313
+Do you believe in eternal life?
+1314
+(1) the initial stages of the disease
+(2) Her initials are A.N.
+1315
+(1) prior to the meeting
+(2) without prior knowledge
+1316
+subsequent events
+1317
+(1) My wife was shopping. Meanwhile, I was waiting in the car.
+(2) Imports increased by 20%. Meanwhile, exports decreased by 30%.
+1318
+(1) Sweeping the street in front of my house is part of my daily routine.
+(2) be busy with my routine work
+1319
+a souvenir of my trip to France
+1320
+(1) a brick house
+(2) use my bricks to make a castle
+1321
+(1) a ten-foot bamboo pole
+(2) head for the North Pole
+1322
+a child who loves mischief
+1323
+the superstition that rooms numbered 4 are unlucky
+1324
+I need more storage space.
+1325
+(1) take shelter from the rain
+(2) food, clothing, and shelter
+1326
+Delicate garments should be handwashed.
+1327
+the Suez Canal
+1328
+(1) put the forms in the filing cabinet
+(2) a member of the Cabinet
+1329
+The incident occurred at around 3 a.m.
+1330
+The circumstances are changing minute by minute.
+1331
+fetch the children from the kindergarten
+1332
+(1) distribute handouts
+(2) a widely distributed plant
+1333
+(1) purchase an apartment in N.Y.
+(2) the purchase of a luxury car
+1334
+Let’s meet at the Hachiko statue at ten.
+1335
+The Thinker is a sculpture by Rodin.
+1336
+(1) a myth about the safety of nuclear power plants
+(2) ancient Greek myths
+1337
+(1) traditional crafts of this region
+(2) the carpenter’s craft
+(3) enemy craft
+1338
+(1) an academic journal
+(2) keep a journal
+1339
+a thirty-volume encyclopedia
+1340
+(1) go to heaven
+(2) use a telescope to observe the heavens
+1341
+attend a funeral
+1342
+(1) the souls of the dead
+(2) There was not a soul in sight.
+1343
+The priest crossed himself, saying “Amen.”
+1344
+(1) my faith in God
+(2) have[lose] faith in him
+1345
+Cows are sacred animals to the Hindus.
+1346
+a divine message
+1347
+Muslims fast during Ramadan.
+1348
+(1) The meaning of “charge” depends on the context.
+(2) look at the issue in a historical context
+1349
+(1) a singular form
+(2) the singular beauty of sunset
+(3) a singular design
+1350
+(1) have a good command of Chinese
+(2) give the command to attack
+(3) command great respect
+(4) This hill commands a fine view.
+1351
+Take Lucy, for instance.
+1352
+(1) a book of English dialogues
+(2) a dialogue between two baseball players
+1353
+grammar and usage
+1354
+“Banana” has three vowels.
+1355
+a personal pronoun
+1356
+(1) He speaks English with a strong German accent.
+(2) put the accent on the first syllable
+1357
+outline the plan to him
+1358
+(1) live in a remote village
+(2) the remote past
+1359
+achieve[fulfill, realize] my ambition to be a pilot
+1360
+(1) have a violent temper
+(2) keep[lose] my temper
+1361
+feel great affection for my grandfather
+1362
+with great enthusiasm
+1363
+(1) Allan was red with rage.
+(2) The war is raging.
+1364
+incredible news
+1365
+(1) chuckle at the memory
+(2) give a chuckle at his joke
+1366
+(1) No one dared to argue.
+(2) No one dared argue.
+1367
+(1) scream in horror
+(2) give a scream for help
+1368
+(1) soothe a crying baby
+(2) This medicine will soothe your headache.
+1369
+The sunny weather tempted me to go out.
+1370
+scold my son for making a mess of his room
+1371
+The dictator oppressed his people for many years.
+1372
+(1) threaten the survival of wildlife
+(2) threaten to report it to the police
+(3) It is threatening to rain.
+1373
+mourn the death of the Pope
+1374
+(1) sacrifice my family for my career
+(2) make sacrifices for my company
+1375
+(1) Gambling is a curse on his life.
+(2) put a curse on her
+(3) be cursed with bad luck
+1376
+(1) Diabetes often stems from an unhealthy lifestyle.
+(2) the stem of a plant
+1377
+(1) trigger an allergic reaction
+(2) pull the trigger
+(3) the trigger for the riot
+1378
+(1) have serious consequences
+(2) It is of little consequence to me.
+1379
+(1) The production process is fully automated.
+(2) process the data
+1380
+(1) resort to violence
+(2) a hot spring resort
+(3) as a last resort
+1381
+(1) a new formula
+(2) a formula for success
+(3) the formula for finding the area of a circle
+1382
+the procedure for applying for a passport
+1383
+(1) have an extraordinary memory
+(2) an extraordinary Diet session
+(3) an extraordinary ambassador
+1384
+in absolute silence
+1385
+an overwhelming majority
+1386
+(1) This old custom has vanished altogether.
+(2) That’ll be \$120 altogether, please.
+1387
+The entire audience stood up to cheer.
+1388
+a tremendous reaction from the crowd
+1389
+(1) the sheer number of visitors
+(2) sheer hard work
+1390
+(1) a partial success
+(2) be partial in his judgement
+(3) be partial to chocolate
+1391
+(1) barely enough food to go around
+(2) Nancy was quite old and barely able to walk.
+1392
+approximately one million yen
+1393
+Buses run frequently to the airport.
+1394
+(1) two apparently unrelated incidents
+(2) Apparently, Jim’s a good cook.
+1395
+(1) Jill is merely a child.
+(2) Edgar merely smiled.
+1396
+It was snowing; nevertheless we continued to work in the fields.
+1397
+(1) escape from the box somehow
+(2) She looked different somehow.
+1398
+(1) This problem is very simple and thus easy to solve.
+(2) She began thus.
+1399
+(1) Afterwards, he apologized.
+(2) three days afterward
+1400
+(1) speak on behalf of the company
+(2) raise money on behalf of the poor
+1401
+assert that French cuisine is the world’s best
+1402
+(1) defy the teacher
+(2) His behavior defied understanding.
+1403
+(1) condemn racial discrimination
+(2) be condemned to death
+(3) be condemned to a life of poverty
+1404
+cite the example of Sweden
+1405
+(1) use several examples to illustrate my point
+(2) an illustrated calendar
+1406
+refute his theory
+1407
+sue the magazine for libel
+1408
+(1) articulate my ideas to the boss
+(2) a bright, articulate 12-year-old girl
+1409
+(1) his own version of the episode
+(2) the latest version of the software
+1410
+(1) an advocate of disarmament
+(2) advocate tax reform
+1411
+a breakthrough in the treatment of cancer
+1412
+Darwin’s theory of evolution
+1413
+the speed of technological innovation
+1414
+(1) a space probe on its way to Mars
+(2) probe the surface of the moon
+1415
+(1) drink plenty of fluids
+(2) a fluid situation
+1416
+(1) an elementary particle
+(2) not a single particle of truth
+1417
+(1) in zero gravity
+(2) recognize the gravity of the situation
+1418
+test a hypothesis
+1419
+(1) butterfly specimens
+(2) a blood specimen
+1420
+Countless microbes live in our intestines.
+1421
+The skull and crossbones is a warning symbol for poison.
+1422
+(1) acid rain
+(2) an acid remark
+1423
+toxic substances
+1424
+(1) despite my best endeavors
+(2) endeavor to please our customers
+1425
+Dodoes were doomed to extinction.
+1426
+(1) manufacture computer parts
+(2) arms manufacture in Israel
+1427
+(1) yield a large profit
+(2) yield to her demand
+(3) a large yield of rice
+1428
+(1) duplicate a document
+(2) a duplicate of the document
+(3) a duplicate key
+1429
+(1) assemble thousands of cars
+(2) All the students assembled in the gym.
+1430
+(1) mold a chocolate bar
+(2) mold public opinion
+(3) break the mold
+1431
+(1) The term “black hole” was coined in 1969.
+(2) a 100-yen coin
+1432
+gene therapy
+1433
+get an injection
+1434
+Take a dose of three pills after every meal.
+1435
+improve public sanitation
+1436
+germs and dust
+1437
+remove a brain tumor
+1438
+a heat stroke[heatstroke]
+1439
+Having my tooth drilled was agony.
+1440
+(1) die from the plague
+(2) The government was plagued by scandals.
+1441
+His face was gray with fatigue.
+1442
+receive a medical diagnosis
+1443
+(1) the infant mortality rate
+(2) We all have to face our mortality.
+1444
+round-the-clock nursing care
+1445
+chronic back pain
+1446
+Most adults are immune to measles.
+1447
+(1) terminal cancer
+(2) a bus terminal
+1448
+(1) a sound mind in a sound body
+(2) sound investment advice
+1449
+people with respiratory diseases
+1450
+(1) choke on a rice cake
+(2) choke him in judo practice
+1451
+Snow paralyzed public transportation.
+1452
+(1) prescribe some sleeping pills
+(2) do things in the prescribed manner
+1453
+(1) something easy to digest
+(2) digest a lot of information
+(3) read the digest of the report
+1454
+(1) weary hostages
+(2) be weary of his lies
+1455
+(1) nourish the skin
+(2) nourish my hopes
+1456
+appalling living conditions in the refugee camp
+1457
+the flesh of animals
+1458
+have long limbs
+1459
+(1) walk erect
+(2) The Statue of Liberty was erected in 1886.
+1460
+suffer a spinal injury
+1461
+Leeches suck blood.
+1462
+(1) shrug my shoulders
+(2) shrug and walk away
+1463
+The airline compensated us for our lost baggage.
+1464
+(1) child abuse
+(2) drug abuse
+(3) abuse his position
+1465
+a bias against single mothers
+1466
+gain wealth and prestige
+1467
+a privilege of the rich
+1468
+accomplish[pull off] the feat of climbing Mt. Everest twice
+1469
+choose a death with dignity
+1470
+(1) lead a life of virtue
+(2) the virtues of organic farming
+(3) She became an Australian resident by virtue of her marriage.
+1471
+a pastime of the polish aristocracy
+1472
+(1) a rebel army
+(2) rebel against my parents
+1473
+(1) a clever marketing scheme
+(2) a devilish scheme to cheat people
+1474
+(1) a convention for anime fans
+(2) social conventions
+(3) the Geneva Convention
+1475
+a five-day conference on global warming
+1476
+(1) get married without our parents’ consent
+(2) consent to the proposal
+1477
+(1) a diplomatic initiative for the Middle East
+(2) take the initiative in the game
+1478
+(1) the Province of Quebec
+(2) She is touring the provinces.
+1479
+(1) a former British colony
+(2) a colony of ants
+1480
+(1) a tribe living on the frontier
+(2) the frontiers of biology
+1481
+conclude a security treaty
+1482
+a tribe native to Hokkaido
+1483
+live on a pension
+1484
+(1) have a big stake in the success of the project
+(2) Five lives are at stake.
+(3) play cards for high stakes
+1485
+(1) media coverage on the case
+(2) the accident coverage
+1486
+(1) fulfill social obligations
+(2) I have no obligation to attend his party.
+1487
+the importance of dental hygiene
+1488
+As a supervisor, I am in charge of training new employees.
+1489
+(1) Arranged marriages were the norm in the past.
+(2) the norms of civilized society
+1490
+(1) file a patent
+(2) patent more than 20 inventions
+(3) a patent lie
+1491
+a primitive society
+1492
+ethnic minorities
+1493
+receive an anonymous tip
+1494
+live in the Tokyo metropolitan area
+1495
+(1) She is entitled to (receive) a pension.
+(2) an essay entitled “My Future”
+1496
+(1) major demographic changes
+(2) the 18-30 demographic
+1497
+(1) donate ten million yen to my old school
+(2) donate blood every three months
+1498
+Lisbon flourished as a trading center.
+1499
+pressure to conform to the group
+1500
+comply with the regulations
+1501
+new legislation on the sale of guns
+1502
+the witness’s testimony
+1503
+a trial by jury
+1504
+(1) a legitimate reason for being late
+(2) legitimate importers
+1505
+(1) enforce the law
+(2) enforce his views on us
+1506
+the Nazi regime in Germany
+1507
+(1) the government bureaucracy
+(2) government run by the bureaucracy
+1508
+corruption of politicians
+1509
+(1) the tyranny of the government
+(2) the victim of his father’s tyranny
+1510
+(1) impose sanctions on that country
+(2) without White House sanction
+1511
+a candidate for the Nobel Prize
+1512
+Senator Kennedy
+1513
+the Japanese ambassador to Ghana
+1514
+a seasoned diplomat
+1515
+réfugee càmps in Syria
+1516
+(1) an important ally
+(2) ally with a Taiwanese company
+1517
+(1) under the reign of Queen Elizabeth II
+(2) Elizabeth II reigned over the U.K. from 1952 to 2022.
+1518
+the Federal Bureau of Investigation (FBI)
+1519
+(1) the Chinese Communist Party
+(2) Yang is a communist.
+1520
+a municipal parking lot
+1521
+(1) real estate
+(2) own a large estate
+1522
+She is a great asset to the company.
+1523
+an increase in tax revenues
+1524
+the USA trade deficit with Japan
+1525
+commerce and industry
+1526
+(1) Australian steel output
+(2) an output of 100 kilowatts
+1527
+receive subsidies from the government
+1528
+conduct online banking transactions
+1529
+go bankrupt owing one billion yen
+1530
+(1) the monetary system
+(2) items of no monetary value
+1531
+a corporation with 2,000 employees
+1532
+(1) a large enterprise
+(2) a joint enterprise between Japanese and Thai companies
+1533
+(1) embark on a joint venture
+(2) venture into the unknown
+1534
+the United Nations Headquarters
+1535
+(1) medical personnel
+(2) the personnel department
+1536
+young entrepreneurs in the IT field
+1537
+my predecessor as manager
+1538
+(1) toil in the fields
+(2) a life of toil
+1539
+undertake a big project
+1540
+(1) The two departments have merged.
+(2) merge one company with another
+1541
+(1) The USA comprises 50 states.
+(2) Men still comprise the majority of smokers.
+1542
+aircraft engine components
+1543
+(1) the basic framework of his theory
+(2) the framework of a building
+1544
+(1) a prototype of the device
+(2) build a prototype of the product
+(3) He is the very prototype of a politician.
+1545
+(1) the political dimensions of the meeting
+(2) the dimensions of the table
+1546
+(1) write in the margins
+(2) win by a narrow margin
+(3) live on the margin of society
+1547
+Jim excels at tennis.
+1548
+(1) The two statements contradict each other.
+(2) Ted hates to be contradicted.
+1549
+reach a consensus
+1550
+(1) The converse is also true.
+(2) the converse point of view
+(3) converse with a Spanish person
+1551
+redress gender inequalities
+1552
+(1) a bonus equivalent to 3 months’ salary
+(2) What is the English equivalent of “wakame”?
+1553
+His blood type is not compatible with hers.
+1554
+identical twins
+1555
+(1) The letters of the alphabet do not correspond exactly to their sounds.
+(2) correspond with her by email
+1556
+a random choice
+1557
+A warrior fights for glory, while a soldier fights for justice.
+1558
+make assaults on station staff
+1559
+send troops to the disaster-affected area
+1560
+The ozone layer forms a shield against harmful solar rays.
+1561
+(1) remain silent even under torture
+(2) This job is mental torture.
+(3) torture an enemy with water
+1562
+(1) settle the border dispute
+(2) dispute the election results
+1563
+(1) go into combat
+(2) combat crime
+1564
+delaying tactics
+1565
+(1) quarrel with a neighbor
+(2) have a terrible quarrel with him
+1566
+(1) have to contend with difficulties
+(2) contend that she is innocent
+1567
+Thousands of seals are slaughtered there every year.
+1568
+(1) suppress a rebellion
+(2) suppress my anger
+1569
+(1) surrender to the enemy
+(2) surrender our castle to the enemy
+1570
+(1) She is hostile to[toward] me.
+(2) a hostile spy
+(3) the hostile environment of space
+1571
+(1) the wreck of the Titanic
+(2) a nervous wreck
+1572
+(1) the death toll from the earthquake
+(2) pay a toll to use the expressway
+(3) a toll-free number
+1573
+disrupt the train schedule
+1574
+The music interfered with my studies.
+1575
+(1) We were confronted with hardships.
+(2) We confronted the problems.
+1576
+(1) A bomb exploded in the warehouse.
+(2) This town’s population exploded.
+1577
+A bus collided(head-on) with a truck.
+1578
+I gave my nephew 5,000 yen as a New Year’s present.
+1579
+a breast-fed infant
+1580
+the employees and their spouses
+1581
+the heir to the throne
+1582
+(1) “Old Folks at Home”
+(2) folk medicine
+1583
+(1) It is easy to relax among your peers.
+(2) peer into the darkness
+1584
+a welfare recipient
+1585
+(1) navigate by the stars
+(2) navigate the Pacific Ocean
+1586
+flee to neighboring countries
+1587
+(1) When he saw me, he retreated into the room.
+(2) Napoleon’s retreat from Moscow
+1588
+crawl into bed at four in the morning
+1589
+(1) Helicopters can hover.
+(2) hover between life and death
+1590
+a boat drifting on the waves
+1591
+This does not alter the fact.
+1592
+(1) convert the basement into an office
+(2) be converted to Christianity
+1593
+overtake the truck ahead of us
+1594
+dispatch troops to the border
+1595
+(1) This shirt has shrunk.
+(2) the shrinking birthrate
+(3) shrink the deficit
+1596
+The flower withered in the heat.
+1597
+Our plane started to descend.
+1598
+accelerate the aging process
+1599
+Stock prices are fluctuating wildly.
+1600
+distort a historical fact
+1601
+(1) The wall cracked in several places.
+(2) A shot cracked across the ridge.
+(3) crack two eggs into the frying pan
+(4) cracks in a cup
+1602
+seasonal transitions
+1603
+This new marketing approach will be a game-changer.
+1604
+reinforce the elbows of a jacket with patches
+1605
+(1) foster good community relationships
+(2) foster an orphan
+(3) a foster parent
+1606
+(1) experience a family breakdown
+(2) a system breakdown
+(3) suffer a nervous breakdown
+1607
+(1) collapse under the weight of the snow
+(2) the collapse of the Berlin Wall
+1608
+(1) His remark rendered her speechless.
+(2) render assistance
+1609
+Alcohol impairs your ability to think.
+1610
+undermine Japan’s social welfare system
+1611
+I am having trouble coping with the huge amount of work I have to do.
+1612
+tackle the unemployment problem
+1613
+demolish the old apartment building
+1614
+(1) We were confined to a small room.
+(2) be confined to a wheelchair after the accident
+1615
+a designated smoking area
+1616
+(1) regulate air pollution
+(2) a hormone that regulates metabolism
+1617
+Please refrain from smoking.
+1618
+We are prohibited from holding second jobs.
+1619
+(1) halt the hunting of whales
+(2) “Halt!” said the soldier.
+(3) The train came to a halt.
+1620
+the constraints of prison life
+1621
+Light stimulates plant growth.
+1622
+(1) animate the discussion
+(2) an animated Disney film
+1623
+(1) spur economic growth
+(2) on the spur of the moment
+1624
+(1) urge him to rest
+(2) have an urge to eat some fish
+1625
+feel compelled to resign because of the scandal
+1626
+(1) Tears blurred my vision.
+(2) My vision has blurred.
+1627
+(1) divert the course of a stream
+(2) divert his attention
+1628
+(1) reverse the decision
+(2) The reverse is the case.
+(3) in reverse order
+1629
+His performance was overshadowed by his sister’s.
+1630
+worsen the problem
+1631
+jeopardize the country’s economic future
+1632
+(1) supplement my salary by working part-time
+(2) take a vitamin supplement
+(3) a magazine supplement
+1633
+Pollution poses a threat to fish.
+1634
+(1) induce childbirth
+(2) induce him to give up smoking
+1635
+(1) betray her close friend
+(2) Her voice betrayed her nervousness.
+1636
+(1) Don’t bully small children.
+(2) He was a bully in high school.
+1637
+disregard his advice
+1638
+(1) squeeze juice from an orange
+(2) squeeze people into a train
+1639
+(1) The dog rubbed his head against my leg.
+(2) The cat rubbed against my leg.
+1640
+smash the showcases
+1641
+(1) insert a ticket into an automatic ticket gate
+(2) insert my comments in the space
+1642
+detach the hood from a jacket
+1643
+(1) withdraw a product from the market
+(2) withdraw \$300 from an ATM
+(3) withdraw from the war zone
+1644
+compile data for a report
+1645
+(1) browse through the photographs
+(2) browse the internet
+1646
+manipulate public opinion
+1647
+(1) implement political reform
+(2) farming implements
+1648
+(1) execute the plan from Monday
+(2) execute the murderer
+1649
+(1) host the Olympic Games
+(2) a host of difficulties
+(3) Our host greeted us at the door.
+1650
+(1) mount a new television on the wall
+(2) mount a horse
+(3) Tension is mounting in the Middle East.
+1651
+(1) discharge black smoke
+(2) be discharged from the navy
+1652
+(1) drain the bathtub
+(2) drain the cooked spaghetti
+(3) This playground does not drain well.
+1653
+(1) get soaked in the rain
+(2) soak up new ideas
+1654
+(1) dip sashimi in soy sauce
+(2) dip my head and speak into the microphone
+1655
+(1) a lamp suspended from the ceiling
+(2) suspend the ferry service
+(3) be suspended from school
+1656
+(1) extract oil from olives
+(2) extracts from the novel
+1657
+slap him in the face
+1658
+(1) embrace his daughter
+(2) embrace many different values
+1659
+embark on a huge project
+1660
+intervene in disputes between husbands and wives
+1661
+(1) penetrate new markets
+(2) The bullet penetrated his leg.
+(3) penetrate deep into the ground
+1662
+Don’t intrude on her privacy.
+1663
+Solar energy can be utilized for various purposes.
+1664
+become deeply embedded in the organization
+1665
+allocate him a suite
+1666
+coordinate volunteers
+1667
+gaze at a screen without blinking
+1668
+(1) My head is spinning with a fever.
+(2) spin a top
+(3) spin cotton into threads
+1669
+(1) The earth rotates on its axis.
+(2) rotate crops
+1670
+scramble into a car
+1671
+The magician vanished without trace.
+1672
+(1) The branch snapped in two.
+(2) snap my figures
+1673
+(1) a rattling old bus
+(2) rattle some change
+(3) a baby’s rattle
+1674
+East Germany ceased to exist in 1990.
+1675
+Haste makes waste.
+1676
+The students concealed the facts from the teacher.
+1677
+(1) disguise my sorrow with a smile
+(2) disguise myself as a pirate
+(3) a princess in disguise
+1678
+I was deceived into believing that Kathy was a woman.
+1679
+(1) neglect my duty
+(2) neglect a child
+(3) child abuse and neglect
+1680
+We were evacuated to the roof.
+1681
+(1) That day coincided with my birthday.
+(2) Her views coincided with ours.
+1682
+(1) Buddhism prevails throughout the country.
+(2) I considered lying, but common sense prevailed.
+1683
+sustain life on Earth
+1684
+(1) A strong smell lingered in the elevator.
+(2) A lot of fans lingered (on) in the hall.
+1685
+(1) The economy is beginning to revive after the slump.
+(2) revive the film industry
+1686
+(1) resume work
+(2) The meeting has resumed.
+(3) Could you show me how to write a resume?
+(4) a resume of the day’s events
+1687
+an outbreak of smallpox
+1688
+inspect the elevators regularly
+1689
+(1) an expedition to the North Pole
+(2) the Antarctic expedition
+1690
+(1) enroll in yoga classes
+(2) 2,000 students are enrolled at this college.
+1691
+(1) discipline children
+(2) keep[break] discipline
+(3) an academic discipline
+1692
+(1) pay my tuition by bank transfer
+(2) give tuition in Russian
+1693
+(1) medical ethics
+(2) the old ethic of hard work
+1694
+(1) a book on psychology
+(2) the psychology of five-year-olds
+1695
+mysteries in astronomy
+1696
+The archaeologist dug up an ancient pot.
+1697
+(1) work on my graduation thesis
+(2) today’s main thesis
+1698
+live in a dormitory
+1699
+(1) grasp the meaning of life
+(2) grasp his arm firmly
+(3) beyond my grasp
+1700
+(1) anticipate customers’ needs
+(2) eagerly anticipate his arrival
+1701
+No one can foresee the future.
+1702
+infer the meaning from the context
+1703
+What do you deduce from these figures?
+1704
+This area is deemed unsafe.
+1705
+ponder ways to bring more tourists to the town
+1706
+The doctor assured me that her life was not in danger.
+1707
+assess the method’s efficiency
+1708
+Jim finally conceded that my proposal might be better.
+1709
+(1) compromise with him on this
+(2) compromise my beliefs
+(3) make a compromise about the plan
+1710
+I could not comprehend what had happened.
+1711
+(1) reconcile an ideal with reality
+(2) reconcile myself to reality
+1712
+instill good manners in children
+1713
+(1) We are alert to any possible danger.
+(2) A tsunami alert was issued.
+1714
+cognitive science
+1715
+rely on my intuition
+1716
+(1) make a vow never to smoke again
+(2) vow eternal love
+1717
+(1) have a terrible nightmare
+(2) Working in the rain was a nightmare.
+1718
+racial stereotypes
+1719
+Jessi is under the illusion that he loves her.
+1720
+the criteria for judging wine
+1721
+capitalist ideology
+1722
+tolerate unfair treatment
+1723
+(1) overlook some important evidence
+(2) I’ll overlook your mistake this time.
+(3) My room overlooks the Seine.
+1724
+(1) conceive a good idea
+(2) Betty conceived a child.
+(3) conceive of a world without war
+1725
+I am afraid you misunderstand me.
+1726
+(1) have a keen eye for talent
+(2) I am not keen on cabbage.
+1727
+highly subjective views
+1728
+(1) We have nine years of compulsory education in Japan.
+(2) a compulsory subject
+1729
+(1) relieve my stress
+(2) He looked relieved when he heard the news.
+1730
+(1) trim the fat off the meat
+(2) a trim garden
+1731
+(1) waste disposal
+(2) have a lot of money at my disposal
+1732
+(1) the sweet scent of perfume
+(2) The dogs followed the deer’s scent.
+1733
+(1) Japan’s consumption of grain
+(2) a grain of sand
+1734
+Wheat is the chief crop in this area.
+1735
+campaign against deforestation in the Amazon
+1736
+The village was hit by a severe drought.
+1737
+water for irrigation
+1738
+(1) The sunset was quite a spectacle.
+(2) The opening ceremony was a magnificent spectacle.
+1739
+at an altitude of 10,000 meters
+1740
+natural catastrophes such as earthquakes, floods, and droughts
+1741
+Hokkaido’s wilderness
+1742
+(1) develop tooth decay
+(2) The queen’s authority is decaying.
+1743
+the erosion of the coastline
+1744
+a candle flame
+1745
+the Andromeda Galaxy
+1746
+(1) I got a chill from standing outside.
+(2) chill a can of orange juice
+1747
+thermal energy
+1748
+fertile soil
+1749
+(1) fossil fuel
+(2) a dinosaur fossil
+1750
+(1) exploit natural resources
+(2) exploit foreign workers
+1751
+fish contaminated with chemicals
+1752
+erupt at regular intervals
+1753
+(1) The lion roared.
+(2) the roar of the traffic
+1754
+birds that inhabit New Zealand
+1755
+(1) nurture new industries
+(2) Nurture is above nature.
+1756
+Owls sleep by day and hunt by night.
+1757
+Birds learn to fly by instinct.
+1758
+(1) Zebras sometimes fall prey to lions.
+(2) Cats prey on mice.
+1759
+(1) study anatomy
+(2) study human anatomy
+1760
+Whales are classified as mammals.
+1761
+marine predators
+1762
+A mule is a hybrid of a horse and a donkey.
+1763
+suffer a fractured skull
+1764
+a timber dealer
+1765
+(1) weave textiles
+(2) the textile industry
+1766
+(1) sweat-absorbing fabric
+(2) the fabric of our society
+1767
+a cotton[paper, steel] mill
+1768
+(1) weave fabric from wool
+(2) weave bamboo into a basket
+1769
+a competent translator
+1770
+have an optimistic view of his future
+1771
+People feel more patriotic when they are abroad.
+1772
+(1) his noble character
+(2) one of Scotland’s noble families
+(3) a daughter of a noble
+1773
+Sam is really naughty, but at the same time he is so cute.
+1774
+Society’s elite tend to be arrogant.
+1775
+(1) a vigorous supporter
+(2) get vigorous exercise
+1776
+(1) a humble character
+(2) children of humble backgrounds
+1777
+become eligible to vote
+1778
+common courtesy
+1779
+a remarkably resilient man
+1780
+(1) People are inclined to judge someone by their appearance.
+(2) feel inclined to believe him
+1781
+(1) I am still haunted by regret.
+(2) The café is my favorite haunt.
+1782
+(1) I was intent on my work.
+(2) It was not my intent to hurt you.
+1783
+(1) indulge in drinking
+(2) someone who indulges me
+1784
+a flaw in the jewel
+1785
+a defect in that product
+1786
+Skin color is a genetic trait.
+1787
+draw an analogy between the brain and a computer
+1788
+(1) have no parallel in the 20th century
+(2) Two parallel lines never meet.
+1789
+Cars are indispensable to a rural lifestyle.
+1790
+play a crucial role in the negotiations
+1791
+(1) The ship was in grave danger.
+(2) visit our ancestors’ graves
+1792
+(1) My primary concern is your well-being.
+(2) primary care
+1793
+Calcium is vital for healthy bones.
+1794
+(1) an integral part of our lives
+(2) the integral recording of his three interviews
+1795
+have a profound impact on humans
+1796
+face a grim reality
+1797
+(1) fierce competition
+(2) a fierce guard dog
+1798
+Alaska’s harsh climate
+1799
+(1) an acute problem
+(2) an acute sense of smell
+(3) acute alcohol poisoning
+1800
+an ambiguous reply
+1801
+a misleading article
+1802
+(1) an obscure explanation
+(2) an obscure band
+1803
+(1) Ann is mature for her age.
+(2) mature into an adult
+1804
+neat piles of towels
+1805
+I am paid a decent salary.
+1806
+(1) Installing this program is quite straightforward.
+(2) He is always straightforward.
+1807
+(1) a sophisticated alarm system
+(2) a sophisticated restaurant
+1808
+(1) an elaborate meal
+(2) elaborate the plan
+(3) elaborate on the circumstances
+1809
+(1) a prompt reply
+(2) What prompted you to buy that?
+1810
+a swift recovery
+1811
+The pen is mightier than the sword.
+1812
+explicit instructions
+1813
+an authentic painting by Van Gogh
+1814
+a man of great wit
+1815
+(1) The IT industry is thriving.
+(2) Our children are thriving.
+1816
+(1) a dim light
+(2) a dim memory
+(3) dim the light
+1817
+(1) a gloomy old room
+(2) a gloomy forecast
+1818
+a barren, rocky mountain
+1819
+(1) sit idle in the morning
+(2) idle workers
+(3) idle away the afternoon
+1820
+adverse weather conditions
+1821
+a tiresome lecture
+1822
+I am clumsy with my hands.
+1823
+(1) a foul smell
+(2) A red card was given for the foul.
+1824
+a shabby jacket
+1825
+his outrageous hairstyle
+1826
+an absurd idea
+1827
+fragile china
+1828
+(1) Paper is vulnerable to moisture.
+(2) People with high blood pressure are vulnerable to heart disease.
+1829
+I got a shock from static electricity.
+1830
+an innate ability to make people laugh
+1831
+(1) exotic plants
+(2) a hotel with an exotic atmosphere
+1832
+(1) a tame dog
+(2) It takes a long time to tame a lion.
+1833
+(1) a manifest error
+(2) manifest dissatisfaction
+1834
+a dense fog
+1835
+transparent glass
+1836
+(1) His words are not consistent with his behavior.
+(2) run at a consistent pace
+1837
+give a coherent account of the event
+1838
+“Time is money” is a universal truth.
+1839
+the underlying cause of the problem
+1840
+a spontaneous cheer from the crowd
+1841
+(1) a mock exam
+(2) mock the way the teacher talks
+(3) Don’t mock me any more.
+1842
+collective leadership
+1843
+draw a vertical line
+1844
+an ongoing project
+1845
+(1) a tender sirloin steak
+(2) his tender smile
+(3) tender skin
+1846
+(1) walk upright
+(2) in an upright position
+1847
+(1) pass the exam with ease
+(2) ease the symptoms of a cold
+1848
+(1) The bicycle was covered in rust.
+(2) The pipe rusted.
+1849
+(1) remove stubborn oil stains
+(2) stain my shirt
+1850
+wipe the floor with a rag
+1851
+This beef has a chewy texture.
+1852
+(1) preliminary market research
+(2) a preliminary round
+(3) be eliminated in the preliminaries
+1853
+Wearing helmets is mandatary for all cyclists.
+1854
+a people indigenous to Australia
+1855
+Go back to your respective rooms.
+1856
+(1) multiply our profits
+(2) 8 multiplied by 6 is 48.
+(3) Insects multiply in summer.
+1857
+(1) Land prices have soared in the last few years.
+(2) An eagle soared in the sky.
+1858
+His influence diminished with time.
+1859
+(1) accumulate knowledge
+(2) Fat tends to accumulate around the hips.
+1860
+exceed the speed limit
+1861
+Canada is abundant in natural resources.
+1862
+give him ample opportunity to succeed
+1863
+(1) the gross national product(GNP)
+(2) His behavior was really gross.
+1864
+an infinite number of stars
+1865
+(1) the sole survivor of the accident
+(2) a shoe with a rubber sole
+1866
+(1) gather fallen leaves into a heap
+(2) a heap of French fries
+1867
+(1) only a fraction of the cost
+(2) round off a fraction
+1868
+work as a simultaneous interpreter
+1869
+in medieval times
+1870
+(1) We left home at dawn.
+(2) The day began to dawn.
+(3) The truth dawned on me.
+1871
+(1) over a span of five years
+(2) the average life span of elephants
+1872
+(1) a shy adolescent
+(2) adolescent boys
+1873
+for millennia
+1874
+When does this license expire?
+1875
+postpone the meeting until tomorrow
+1876
+This old elevator breaks down periodically.
+1877
+a wide array of seafood delicacies
+1878
+new discoveries in the realm of biochemistry
+1879
+Cloning technology is a violation of God’s domain.
+1880
+The Pyrenees mountains form a natural boundary between France and Spain.
+1881
+(1) appeal to a wide spectrum of voters
+(2) the invisible spectrum of light
+1882
+(1) These LED lights are equipped with artificial intelligence.
+(2) equip my son with good education
+1883
+(1) transmit news all around the world
+(2) transmit a disease
+1884
+He is endowed with a sense of humor.
+1885
+inherit the land from my grandfather
+1886
+(1) retrieve the flight recorder
+(2) retrieve a file
+1887
+(1) Natural gas has displaced coal.
+(2) be displaced by the civil war
+1888
+(1) the bond between mother and child
+(2) buy government bonds
+1889
+Thank you for your kind hospitality.
+1890
+a birth[death, marriage] certificate
+1891
+look over a travel brochure
+1892
+(1) plug a vacuum cleaner into the outlet
+(2) an outlet for a famous brand
+(3) an outlet for her frustration
+1893
+student accommodations
+1894
+The island is a popular tax haven.
+1895
+a venue for the World Cup
+1896
+Turn left at the intersection.
+1897
+bicycles left on the pavement
+1898
+a pedestrian bridge
+1899
+a school excursion to a zoo
+1900
+Free shipping anywhere within Japan.
+1901
+(1) sew with silk thread
+(2) thread a needle
+1902
+Christmas tree ornaments
+1903
+(1) buy cosmetics at a duty-free shop
+(2) undergo cosmetic surgery on my eyelids
+1904
+(1) a gas chamber
+(2) a chamber of commerce and industry
+1905
+(1) commodity prices
+(2) basic commodities
+1906
+(1) dwell in a cave
+(2) dwell on the past
+1907
+(1) great acoustic effects
+(2) an acoustic guitar
+1908
+(1) learn the recipe for this stew
+(2) a recipe for disaster
+1909
+a high fat intake
+1910
+In English, the subject precedes the verb.
+1911
+four phases in the lifecycle of a butterfly
+1912
+Safety is our highest priority.
+1913
+(1) the premise that everyone is equal
+(2) Smoking is not allowed on the premises.
+1914
+offer flowers before my grandfather’s tomb
+1915
+(1) according to legend
+(2) a living legend of boxing
+1916
+a masterpiece by Leonardo da Vinci
+1917
+(1) perform a ritual
+(2) ritual dances
+1918
+(1) an object of worship
+(2) worship an idol
+(3) worship at a shrine
+1919
+follow Jewish doctrine
+1920
+leave a legacy of plastic waste on our planet
+1921
+confess my sins
+1922
+(1) swear on the Bible
+(2) swear at her husband
+1923
+(1) confess to the crime
+(2) confess my ignorance
+1924
+carve her initials into a tree
+1925
+murmur in her ear
+1926
+verbal communication
+1927
+(1) a 15-minute oral exam
+(2) oral surgery
+1928
+make an eloquent speech
+1929
+a child’s linguistic ability
+1930
+The rose is a metaphor for love in the West.
+1931
+a book written in prose
+1932
+a first-person narrative
+1933
+(1) the plot of the movie
+(2) He was involved in the plot.
+1934
+(1) write a draft of my speech
+(2) be drafted into the army
+(3) drink draft beer
+1935
+a finished manuscript
+1936
+“Make haste slowly” is a kind of paradox.
+1937
+“Cool” is slang for “nice.”
+1938
+Can you solve this riddle?
+1939
+(1) posters exhibited in the hall
+(2) exhibit a great talent for music
+(3) dinosaur exhibits
+1940
+portray the character as a selfish person
+1941
+a painting depicting a hunting scene
+1942
+(1) The Sagrada Familia is a landmark in Barcelona.
+(2) a landmark in the history of medicine
+1943
+Stop teasing him!
+1944
+(1) I was delighted to hear the news.
+(2) to his delight
+1945
+We were astonished at the unexpected news.
+1946
+(1) dread going to the dentist
+(2) a deep sense of dread
+1947
+(1) attribute his longevity to a glass of wine every day
+(2) have the attributes of a great leader
+1948
+console a grieving friend
+1949
+The title aroused our interest.
+1950
+(1) I was distracted by someone calling my name.
+(2) distract me from my worries
+1951
+I was startled by his voice.
+1952
+(1) Her performance thrilled me.
+(2) His birthday surprise gave him a thrill.
+1953
+He humiliated me in front of my friends.
+1954
+Matt adores his grandchildren.
+1955
+(1) utter a cry of shock
+(2) in an utter panic
+1956
+“Oh my God!” she exclaimed.
+1957
+(1) shed tears[blood]
+(2) shed light on the problem
+(3) shed a bad image
+(4) A snake regularly sheds its skin.
+1958
+resent my boss’s rude behavior
+1959
+(1) plead with him to stay
+(2) I plead not guilty.
+1960
+(1) yearn for freedom
+(2) yearn to be a pilot
+1961
+long for peace
+1962
+be immersed[immerse oneself] in English
+1963
+I was bewildered by endless paperwork.
+1964
+despise the neighbors because they are always gossiping
+1965
+He was willing to help me.
+1966
+I was furious with him for leaving the baby alone in the car.
+1967
+(1) an intimate conversation
+(2) his intimate knowledge of Japan
+1968
+(1) from an aesthetic point of view
+(2) develop an aesthetic sense
+1969
+follow my conscience
+1970
+(1) beg for mercy
+(2) It was a mercy that we had seat belts.
+1971
+have compassion for the victims of the crime
+1972
+buy a ring on impulse
+1973
+aspirations for peace
+1974
+Greg is in deep grief over her death.
+1975
+feel contempt for people obsessed with designer clothes
+1976
+(1) take her attitude as an insult
+(2) I felt insulted when nobody agreed with me.
+1977
+a real nuisance
+1978
+(1) feel a surge of anger
+(2) a surge in blood sugar
+1979
+an incentive to work hard
+1980
+predict the outcome of this election
+1981
+a key factor in his success
+1982
+(1) Meg is liable to make mistakes.
+(2) be liable to injury
+(3) be liable for the accident
+1983
+do a thorough cleaning of our house
+1984
+His salary is adequate to support his family.
+1985
+(1) an overall estimate
+(2) Overall, prices are still high.
+1986
+our ultimate goal
+1987
+(1) a genuine respect for Edison
+(2) a genuine Picasso
+1988
+have a slight fever
+1989
+(1) the need for radical reform
+(2) a radical magazine
+1990
+Don’t worry about such a trivial matter.
+1991
+a potent weapon for attracting customers
+1992
+I loved her, and she loved me likewise.
+1993
+That is virtually impossible.
+1994
+The car in front stopped abruptly.
+1995
+(1) leave the letter on the desk deliberately
+(2) speak slowly and deliberately
+1996
+This room is exclusively for our staff.
+1997
+The roads were icy; hence driving was not safe.
+1998
+two basic problems; namely, time and money
+1999
+They were allegedly involved in the murder.
+2000
+Tom is quiet, whereas his brother is rather talkative.
+2001
+roam
+2002
+stroll along the riverbank
+2003
+Blood circulates through the body.
+2004
+Her popularity has been waning recently.
+2005
+Water quality is deteriorating rapidly.
+2006
+(1) The drone plunged into the sea.
+(2) plunge my hand into the water
+2007
+Our new policy backfired.
+2008
+(1) cram for the exam
+(2) cram books into my bag
+2009
+(1) speculate about the future
+(2) speculate in stocks
+2010
+Water evaporates when heated.
+2011
+(1) try not to vomit
+(2) vomit everything I have eaten
+2012
+frown at his behavior
+2013
+Don’t count your chickens before they are hatched.
+2014
+cling to his arm
+2015
+adhere to my beliefs
+2016
+collaborate to develop a new vaccine
+2017
+lag behind the rest of Europe
+2018
+(1) cater for a banquet
+(2) cater to tourists
+2019
+(1) flush with anger
+(2) flush a toilet
+2020
+ascribe his poverty to bad luck
+2021
+endorse the proposal
+2022
+disclose his identity
+2023
+improvise dinner from the leftovers
+2024
+(1) transplant a heart into the boy
+(2) an organ transplant
+2025
+encompass a wide range of academic disciplines
+2026
+(1) forge a close bond
+(2) use a forged passport
+2027
+My foot got entangled in a fishing net.
+2028
+This job entails a lot of traveling.
+2029
+herald a new era in transport
+2030
+surpass all our expectations
+2031
+transcend human comprehension
+2032
+flatter her about her cooking
+2033
+enact a new law
+2034
+amend the Constitution
+2035
+kidnap
+2036
+smuggle stimulant drugs
+2037
+be convicted of shoplifting
+2038
+hinder economic growth
+2039
+inflict pain on helpless animals
+2040
+alleviate water shortages
+2041
+eradicate malaria
+2042
+be expelled from her party
+2043
+omit
+2044
+discard a cigarette butt on the street
+2045
+(1) curb the spread of the disease
+2046
+restrain my anger with difficulty
+2047
+inhibit the growth of cancerous tumors
+2048
+Our search was hampered by fog.
+2049
+(1) lure a deer into a trap
+2050
+reassure an anxious patient
+2051
+(1) dictate a memo to my secretary
+2052
+(1) provoke storms of protest
+2053
+refine my writing skills
+2054
+enlighten the ignorant
+2055
+unleash my anger on her
+2056
+prolong my stay until tomorrow
+2057
+mitigate the heat island effect
+2058
+grind corn into flour
+2059
+a building that can withstand major earthquakes
+2060
+exert strong leadership
+2061
+(1) The ambassador was immediately summoned home.
+(2) summon (up) all my strength
+2062
+(1) thrust piles of banknotes into the bag
+(2) thrust a fork into the piece of beef
+2063
+have my ears pierced
+2064
+harness the forces of nature
+2065
+excavate an ancient town
+2066
+evade taxes
+2067
+embody American ideals
+2068
+(1) assimilate new ideas
+(2) be fully assimilated into society
+2069
+discern the slight difference
+2070
+scrutinize the document
+2071
+streamline the production process
+2072
+mentor
+2073
+contemplate marrying her
+2074
+conjecture he will get promoted
+2075
+(1) presume that he was drunk
+(2) This course presumes some knowledge of Latin.
+2076
+gauge others by your own standards
+2077
+verify the test results
+2078
+The prime minister pledged to curb inflation.
+2079
+(2) to my dismay
+2080
+lament the death of the leader
+2081
+perplex
+2082
+disgust
+2083
+evoke memories of my childhood
+2084
+(1) harbor deep resentment against him
+(2) Dirty towels can harbor dangerous germs.
+2085
+trade friction between the two countries
+2086
+Mutations occurred in fruit flies.
+2087
+Mendel’s laws of heredity
+2088
+synthesis
+2089
+veterinarian
+2090
+epidemic
+2091
+obesity
+2092
+neuron
+2093
+dementia
+2094
+develop[suffer from] diabetes
+2095
+placebo
+2096
+malnutrition
+2097
+dehydration
+2098
+abortion
+2099
+antibiotic
+2100
+psychiatry
+2101
+cardiologist
+2102
+kidney
+2103
+You have good posture.
+2104
+speed up your metabolism
+2105
+famine
+2106
+riot
+2107
+seek[apply for, grant] asylum
+2108
+cut[slash] one’s workforce
+2109
+prefecture
+2110
+a social hierarchy
+2111
+the era of local autonomy
+2112
+delegation
+2113
+congress
+2114
+A census is taken every five years.
+2115
+monarch
+2116
+monopoly
+2117
+surplus
+2118
+expertise
+2119
+meet our monthly quota
+2120
+subordinate
+2121
+a warehouse sale
+2122
+peasant
+2123
+correlation
+2124
+asymmetry
+2125
+a wide disparity between rich and poor
+2126
+divergence between ideal and reality
+2127
+clash
+2128
+persecution
+2129
+the genocide of Jews by the Nazis
+2130
+commit atrocities against civilians
+2131
+bribe
+2132
+(2) the real culprit of Alzheimer’s disease
+2133
+hostage
+2134
+conspiracy
+2135
+peril
+2136
+pitfalls of e-commerce
+2137
+itinerary
+2138
+weather the economic upheaval
+2139
+commencement
+2140
+We are at the threshold of a new era.
+2141
+the onset of the rainy season
+2142
+Our economy is gaining momentum.
+2143
+act as a deterrent to crime
+2144
+geometry
+2145
+anthropologist
+2146
+do a six-month internship
+2147
+a paradigm shift
+2148
+altruism
+2149
+I have claustrophobia, so I cannot take elevators.
+2150
+Antarctic
+2151
+latitude
+2152
+the odor of cigarette smoke
+2153
+meadow
+2154
+survive the calamity of war
+2155
+a linear precipitation zone[belt]
+2156
+A meteor shot across the night sky.
+2157
+asteroid
+2158
+a solar[lunar] eclipse
+2159
+glacier
+2160
+peninsula
+2161
+the right[left] hemisphere of the brain
+2162
+(1) a lump of coal
+2163
+cluster
+2164
+a tiger and its offspring
+2165
+the livestock industry
+2166
+carnivore
+2167
+vertebrate
+2168
+Many primates live in trees.
+2169
+parasite
+2170
+the cerebral cortex
+2171
+I have four siblings.
+2172
+extrovert
+2173
+stigma
+2174
+the plight of children living in poverty
+2175
+be thrown into turmoil
+2176
+The notion that the camera never lies is a fallacy.
+2177
+a loophole in the law
+2178
+congestion
+2179
+vacuum
+2180
+a seven-digit salary
+the thousands digit
+2181
+bulk
+2182
+Longevity runs in her family.
+2183
+make a detour
+2184
+sewage
+2185
+landfill
+2186
+household appliances
+2187
+Spanish cuisine
+2188
+beverage
+2189
+(2) Our staple food is rice.
+2190
+scenario
+2191
+a ball with Otani’s autograph
+2192
+archive
+2193
+rhetoric
+2194
+a negative connotation
+2195
+anecdote
+2196
+lord
+2197
+saint
+2198
+prophet
+2199
+pilgrims to Mecca
+2200
+seek salvation
+2201
+artefact
+2202
+token
+2203
+wait for a cue from the stage manager
+2204
+the quest for truth
+2205
+Angie was lost in melancholy.
+2206
+build my self-esteem
+2207
+empathy
+2208
+precaution
+2209
+distress
+2210
+(1) feel sick with apprehension
+(2) the apprehension of smugglers
+2211
+look at him with scorn
+2212
+This drunk, violent man is a menace to those around him.
+2213
+anti-Japanese sentiment
+2214
+(1) Anne was on the verge of tears.
+(2) the verge of the lake
+2215
+make a plausible excuse
+2216
+holistic medicine
+2217
+contagious diseases
+2218
+(1) the vocal cords
+(2) He was vocal about his rights.
+2219
+a sensory organ
+2220
+numb
+2221
+physiological
+2222
+bilateral negotiations between Japan and the U.S.
+2223
+feudal
+2224
+Imperial Japanese Navy
+2225
+Our jobs are complementary to each other rather than competitive.
+2226
+pertinent
+2227
+the intrinsic nature of women
+2228
+an unprecedented economic crisis
+2229
+arrive at a tentative agreement
+2230
+take drastic measures
+2231
+Convenience stores are ubiquitous these days.
+2232
+a pervasive phenomenon
+2233
+an exponential rise in the city’s population
+2234
+perpetual
+2235
+future-oriented
+2236
+Despite the earthquake, the building remained intact.
+2237
+maternal
+2238
+a deep, masculine voice
+2239
+juvenile delinquency
+2240
+intelligible
+2241
+dairy products
+2242
+stray cats
+2243
+dormant
+2244
+a comprehensive study
+2245
+edible mushrooms
+2246
+perishable
+2247
+naive
+2248
+a zealous supporter of the Republican Party
+2249
+Rabbits are timid animals.
+2250
+delinquent behavior
+2251
+sober
+2252
+obstinate
+2253
+solitary
+2254
+vulgar
+2255
+skeptical
+2256
+accustomed
+2257
+be obsessed with my weight
+2258
+be preoccupied with my weight
+2259
+be prone to (catch) colds
+2260
+This river is apt to dry up during summer.
+2261
+empirical knowledge
+2262
+Older people are susceptible to infections.
+2263
+play a pivotal role
+2264
+(1) a fabulous hotel in Hawaii
+(2) a fabulous fortune
+2265
+splendid jewels
+2266
+intriguing
+2267
+an ingenious device to get rid of fleas
+2268
+affluent
+2269
+renowned
+2270
+eminent
+2271
+The tall basketball player was very conspicuous.
+2272
+adept
+2273
+proficient
+2274
+an immense desert
+2275
+reach a unanimous decision
+2276
+reckless driving
+2277
+make a futile attempt
+2278
+brutal
+2279
+ominous
+2280
+UV light can be detrimental to your eyesight.
+2281
+cast a wicked spell
+2282
+a cynical attitude toward life
+2283
+savage
+2284
+make an arbitrary decision
+2285
+monotonous
+2286
+(1) a crude rope bridge
+(2) crude oil
+2287
+make an extravagant demand
+2288
+obsolete
+2289
+He is devoid of humor.
+2290
+Childcare centers are scarce now.
+2291
+a solemn ceremony
+2292
+(1) a rigid plastic cup
+(2) a rigid hierarchy
+2293
+a mountain bike with a robust frame
+2294
+tangible
+2295
+a superficial knowledge of Japanese history
+2296
+spatial awareness
+2297
+(1) a hollow tree
+(2) hollow cheeks
+(3) a hollow promise
+2298
+a homogeneous society
+2299
+technically feasible
+2300
+a viable alternative
+
+`;
+
+
+
+
+
+let list=[];
+
+
+
+
+function loadList(){
+
+
+    list=[];
+
+
+    let lines =
+    words.split("\n");
+
+
+    let currentNumber="";
+
+
+    let hasExample=false;
+
+
+
+    lines.forEach(line=>{
+
+
+        line=line.trim();
+
+
+        if(!line){
+
+            return;
+
+        }
+
+
+
+        // 401 のような番号
+
+        let num =
+        line.match(/^(\d+)$/);
+
+
+
+        if(num){
+
+
+
+            // 前の番号が単独問題なら保存
+
+            if(currentNumber && !hasExample){
+
+                list.push(currentNumber);
+
+            }
+
+
+
+            currentNumber=num[1];
+
+            hasExample=false;
+
+
+            return;
+
+        }
+
+
+
+
+
+        // (1)(2) のような用例
+
+        let example =
+        line.match(/^\((\d+)\)/);
+
+
+
+        if(example && currentNumber){
+
+
+
+            list.push(
+
+                currentNumber+
+                "("+
+                example[1]+
+                ")"
+
+            );
+
+
+            hasExample=true;
+
+
+        }
+
+
+    });
+
+
+
+    // 最後の番号
+
+    if(currentNumber && !hasExample){
+
+        list.push(currentNumber);
+
+    }
+
+
+
+}
+
+
+
+
+
+function draw(){
+
+
+
+    loadList();
+
+
+
+    const grid =
+    document.getElementById("grid");
+
+
+
+    grid.innerHTML="";
+
+
+
+    list.forEach(item=>{
+
+
+
+        let cell =
+        document.createElement("div");
+
+
+
+        cell.className="cell";
+
+
+
+        cell.textContent=item;
+
+
+
+        let key =
+        "vocab_"+item;
+
+
+
+        if(localStorage.getItem(key)){
+
+
+            cell.classList.add("done");
+
+
+        }
+
+
+
+
+        cell.onclick=function(){
+
+
+
+            if(localStorage.getItem(key)){
+
+
+
+                localStorage.removeItem(key);
+
+
+
+                cell.classList.remove("done");
+
+
+
+            }else{
+
+
+
+                localStorage.setItem(
+
+                    key,
+
+                    new Date()
+                    .toLocaleDateString("ja-JP")
+
+                );
+
+
+
+                cell.classList.add("done");
+
+
+
+            }
+
+
+
+            update();
+
+
+
+        };
+
+
+
+        grid.appendChild(cell);
+
+
+
+    });
+
+
+
+    update();
+
+
+}
+
+
+
+
+function update(){
+
+
+
+    let done=0;
+
+
+
+    list.forEach(item=>{
+
+
+
+        if(
+
+            localStorage.getItem(
+                "vocab_"+item
+            )
+
+        ){
+
+            done++;
+
+        }
+
+
+
+    });
+
+
+
+
+    document.getElementById("progress")
+    .textContent =
+
+
+    done+
+    " / "+
+    list.length+
+    " 達成（"+
+    Math.floor(done/list.length*100)+
+    "%）";
+
+
+
+}
+
+
+
+
+function searchWord(){
+
+
+
+    let target =
+    document
+    .getElementById("searchBox")
+    .value
+    .trim();
+
+
+
+    let cells =
+    document.querySelectorAll(".cell");
+
+
+
+    for(let cell of cells){
+
+
+
+        if(cell.textContent===target){
+
+
+
+            cell.scrollIntoView({
+
+                behavior:"smooth",
+
+                block:"center"
+
+            });
+
+
+
+            cell.style.outline =
+            "3px solid #ff9800";
+
+
+
+            setTimeout(()=>{
+
+                cell.style.outline="";
+
+            },2000);
+
+
+
+            return;
+
+
+        }
+
+
+    }
+
+
+
+    alert("見つかりませんでした");
+
+
+}
+
+
+
+
+
+window.onload=function(){
+
+    draw();
+
+};
+
+
+
+</script>
+
+
+
+</body>
+
+</html>
