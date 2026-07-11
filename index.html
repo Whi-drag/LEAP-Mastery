@@ -2,279 +2,186 @@
 <html lang="ja">
 
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Vocabulary Progress</title>
-
-
-<style>
-
-
-*{
-    box-sizing:border-box;
-}
-
-
-body{
-
-    margin:0;
-
-    padding:20px;
-
-    font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-
-    background:#f5f7fb;
-
-    color:#333;
-
-}
-
-
-header{
-
-    text-align:center;
-
-    margin:10px 0 24px;
-
-}
-
-header h1{
-
-    margin:0;
-
-    font-size:34px;
-
-    font-weight:800;
-
-    letter-spacing:1px;
-
-    color:#2c3e50;
-
-}
-
-header p{
-
-    margin:8px 0 0;
-
-    font-size:15px;
-
-    color:#6b7280;
-
-    letter-spacing:.5px;
-
-}
-
-
-#progress{
-
-    text-align:center;
-
-    font-size:18px;
-
-    font-weight:bold;
-
-    margin-bottom:20px;
-
-}
-
-
-
-.search{
-
-    text-align:center;
-
-    margin-bottom:20px;
-
-}
-
-
-
-.search input{
-
-    width:130px;
-
-    padding:8px;
-
-    border-radius:8px;
-
-    border:1px solid #ccc;
-
-    font-size:14px;
-
-}
-
-
-
-.search button{
-
-    padding:8px 15px;
-
-    margin-left:5px;
-
-    border:none;
-
-    border-radius:8px;
-
-    background:#4caf7a;
-
-    color:white;
-
-    font-weight:bold;
-
-}
-
-
-
-.grid{
-
-    display:grid;
-
-    grid-template-columns:
-    repeat(auto-fill,minmax(45px,1fr));
-
-    gap:7px;
-
-    max-width:900px;
-
-    margin:auto;
-
-}
-
-
-
-.cell{
-
-    aspect-ratio:1 / 0.75;
-
-    background:white;
-
-    border-radius:10px;
-
-    border:1px solid #ddd;
-
-    box-shadow:
-    0 2px 5px rgba(0,0,0,0.08);
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    font-size:10px;
-
-    cursor:pointer;
-
-    user-select:none;
-
-    -webkit-user-select:none;
-
-    transition:.15s;
-
-}
-
-
-
-.cell:active{
-
-    transform:scale(.92);
-
-}
-
-
-
-.cell.done{
-
-    background:#4caf7a;
-
-    color:white;
-
-    border-color:#4caf7a;
-
-    box-shadow:
-    0 3px 8px rgba(76,175,122,.35);
-
-}
-
-
-
-</style>
-
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LEAP Mastery</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fb;
+            color: #333
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .subtitle {
+            color: #666;
+            margin-top: 6px
+        }
+
+        #progress {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 18px 0
+        }
+
+        #heatmapSection {
+            max-width: 900px;
+            margin: 0 auto 22px;
+        }
+
+        .heatTitle {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        #heatmap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, 16px);
+            justify-content: center;
+            gap: 6px;
+            max-width: 100%;
+        }
+
+        .heatCell {
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            border: 1px solid rgba(0, 0, 0, .06);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+            transition: .15s;
+        }
+
+        .heatCell:hover {
+            transform: scale(1.15);
+        }
+
+        .heat0 {
+            background: #ececec;
+        }
+
+        .heat1 {
+            background: #bfe8bf;
+        }
+
+        .heat2 {
+            background: #72c972;
+        }
+
+        .heat3 {
+            background: #2e9d47;
+        }
+
+        .search {
+            text-align: center;
+            margin-bottom: 20px
+        }
+
+        .search input {
+            width: 140px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px
+        }
+
+        .search button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #4caf7a;
+            color: #fff;
+            cursor: pointer
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, 48px);
+            justify-content: center;
+            gap: 8px;
+            max-width: 100%;
+            margin: auto;
+        }
+
+        .cell {
+            width: 48px;
+            height: 54px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            padding: 4px 2px;
+            font-size: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, .08);
+        }
+
+        .cell:active {
+            transform: scale(.95)
+        }
+
+        .cell.recent {
+            background: #4caf7a;
+            color: #fff
+        }
+
+        .cell.mid {
+            background: #7bc67f;
+            color: #fff
+        }
+
+        .cell.old {
+            background: #b7ddb9
+        }
+
+        .date {
+            font-size: 8px;
+            line-height: 1;
+            opacity: .85;
+        }
+    </style>
 </head>
 
-
 <body>
+    <header>
+        <h1>LEAP Mastery</h1>
+        <div class="subtitle">Every Example. No Exceptions.</div>
+    </header>
+    <div id="progress"></div>
+    <div id="heatmapSection">
+        <div class="heatTitle">Progress Map</div>
+        <div id="heatmap"></div>
+    </div>
+    <div class="search">
+        <input id="searchBox" placeholder="例 401">
+        <button onclick="searchWord()">移動</button>
+    </div>
+    <div class="grid" id="grid"></div>
 
+    <script>
 
-
-<header>
-    <h1>LEAP Mastery</h1>
-    <p>Every Example. No Exceptions.</p>
-</header>
-
-
-<div id="progress"></div>
-
-
-<div class="search">
-
-<input id="searchBox" placeholder="例 401(2)">
-
-<button onclick="searchWord()">
-
-移動
-
-</button>
-
-</div>
-
-
-<div class="grid" id="grid"></div>
-
-
-
-<script>
-
-
-
-/*
-
-=========================================
-
-ここに元データをそのまま貼る
-
-本文はあっても大丈夫です。
-
-例：
-
-401
-(1) the debate on whaling
-(2) debate the pros and cons of this
-
-402
-Stop criticizing my cooking!
-
-403
-(1) accuse her of lying
-(2) accuse him of murder
-
-=========================================
-
-*/
-
-
-const words = `
-
-001
+        const words = `
+        001
 (1) I totally agree with this opinion.
 (2) We agreed on this point.
 (3) Spicy food does not agree with me.
@@ -6526,372 +6433,167 @@ a homogeneous society
 2299
 technically feasible
 2300
-a viable alternative
+a viable alternative`;
 
-`;
+        let list = [];
 
-
-
-
-
-let list=[];
-
-
-
-
-function loadList(){
-
-
-    list=[];
-
-
-    let lines =
-    words.split("\n");
-
-
-    let currentNumber="";
-
-
-    let hasExample=false;
-
-
-
-    lines.forEach(line=>{
-
-
-        line=line.trim();
-
-
-        if(!line){
-
-            return;
-
-        }
-
-
-
-        // 401 のような番号
-
-        let num =
-        line.match(/^(\d+)$/);
-
-
-
-        if(num){
-
-
-
-            // 前の番号が単独問題なら保存
-
-            if(currentNumber && !hasExample){
-
-                list.push(currentNumber);
-
+        function loadList() {
+            list = []; const lines = words.split("\n");
+            let current = "", has = false;
+            for (let line of lines) {
+                line = line.trim(); if (!line) continue;
+                if (/^\d+$/.test(line)) {
+                    if (current && !has) list.push(current);
+                    current = line; has = false; continue;
+                }
+                const m = line.match(/^\((\d+)\)/);
+                if (m && current) { list.push(`${current}(${m[1]})`); has = true; }
             }
-
-
-
-            currentNumber=num[1];
-
-            hasExample=false;
-
-
-            return;
-
+            if (current && !has) list.push(current);
         }
 
-
-
-
-
-        // (1)(2) のような用例
-
-        let example =
-        line.match(/^\((\d+)\)/);
-
-
-
-        if(example && currentNumber){
-
-
-
-            list.push(
-
-                currentNumber+
-                "("+
-                example[1]+
-                ")"
-
-            );
-
-
-            hasExample=true;
-
-
+        function fmt(d) {
+            const x = new Date(d);
+            return `${x.getFullYear()}/${x.getMonth() + 1}/${x.getDate()}`;
         }
 
-
-    });
-
-
-
-    // 最後の番号
-
-    if(currentNumber && !hasExample){
-
-        list.push(currentNumber);
-
-    }
-
-
-
-}
-
-
-
-
-
-function draw(){
-
-
-
-    loadList();
-
-
-
-    const grid =
-    document.getElementById("grid");
-
-
-
-    grid.innerHTML="";
-
-
-
-    list.forEach(item=>{
-
-
-
-        let cell =
-        document.createElement("div");
-
-
-
-        cell.className="cell";
-
-
-
-        cell.textContent=item;
-
-
-
-        let key =
-        "vocab_"+item;
-
-
-
-        if(localStorage.getItem(key)){
-
-
-            cell.classList.add("done");
-
-
-        }
-
-
-
-
-        cell.onclick=function(){
-
-
-
-            if(localStorage.getItem(key)){
-
-
-
-                localStorage.removeItem(key);
-
-
-
-                cell.classList.remove("done");
-
-
-
-            }else{
-
-
-
-                localStorage.setItem(
-
-                    key,
-
-                    new Date()
-                    .toLocaleDateString("ja-JP")
-
-                );
-
-
-
-                cell.classList.add("done");
-
-
-
-            }
-
-
-
-            update();
-
-
-
-        };
-
-
-
-        grid.appendChild(cell);
-
-
-
-    });
-
-
-
-    update();
-
-
-}
-
-
-
-
-function update(){
-
-
-
-    let done=0;
-
-
-
-    list.forEach(item=>{
-
-
-
-        if(
-
-            localStorage.getItem(
-                "vocab_"+item
-            )
-
-        ){
-
-            done++;
-
-        }
-
-
-
-    });
-
-
-
-
-    document.getElementById("progress")
-    .textContent =
-
-
-    done+
-    " / "+
-    list.length+
-    " 達成（"+
-    Math.floor(done/list.length*100)+
-    "%）";
-
-
-
-}
-
-
-
-
-function searchWord(){
-
-
-
-    let target =
-    document
-    .getElementById("searchBox")
-    .value
-    .trim();
-
-
-
-    let cells =
-    document.querySelectorAll(".cell");
-
-
-
-    for(let cell of cells){
-
-
-
-        if(cell.textContent===target){
-
-
-
-            cell.scrollIntoView({
-
-                behavior:"smooth",
-
-                block:"center"
-
+        function draw() {
+            loadList();
+            const grid = document.getElementById("grid");
+            grid.innerHTML = "";
+            let done = 0;
+            list.forEach(item => {
+                const key = "vocab_" + item;
+                const saved = localStorage.getItem(key);
+                const cell = document.createElement("div");
+                cell.className = "cell";
+                const n = document.createElement("div"); n.textContent = item; cell.appendChild(n);
+                if (saved) {
+                    done++;
+                    const days = Math.floor((Date.now() - new Date(saved)) / 86400000);
+                    cell.classList.add(days < 20 ? "recent" : days < 40 ? "mid" : "old");
+                    const d = document.createElement("div");
+                    d.className = "date"; d.textContent = fmt(saved);
+                    cell.appendChild(d);
+                }
+                cell.onclick = () => {
+                    if (localStorage.getItem(key)) {
+                        localStorage.removeItem(key);
+                    } else {
+                        localStorage.setItem(key, new Date().toISOString());
+                    }
+                    draw();
+                };
+                grid.appendChild(cell);
             });
-
-
-
-            cell.style.outline =
-            "3px solid #ff9800";
-
-
-
-            setTimeout(()=>{
-
-                cell.style.outline="";
-
-            },2000);
-
-
-
-            return;
-
-
+            document.getElementById("progress").textContent =
+                `${done} / ${list.length} 達成（${list.length ? Math.floor(done / list.length * 100) : 0}%）`;
+            drawHeatmap();
         }
 
+        function searchWord() {
 
-    }
+            const target =
+                document
+                    .getElementById("searchBox")
+                    .value
+                    .trim();
 
+            const cells =
+                document.querySelectorAll(".cell");
 
+            for (const cell of cells) {
 
-    alert("見つかりませんでした");
+                const text =
+                    cell.firstChild.textContent;
 
+                if (
+                    text === target ||
+                    text.startsWith(target + "(")
+                ) {
 
-}
+                    cell.scrollIntoView({
 
+                        behavior: "smooth",
 
+                        block: "center"
 
+                    });
 
+                    cell.style.outline =
+                        "3px solid #ff9800";
 
-window.onload=function(){
+                    setTimeout(() => {
 
-    draw();
+                        cell.style.outline = "";
 
-};
+                    }, 2000);
 
+                    return;
 
+                }
 
-</script>
+            }
 
+            alert("見つかりませんでした");
 
+        }
+        function drawHeatmap() {
 
+            const heatmap = document.getElementById("heatmap");
+
+            heatmap.innerHTML = "";
+
+            const GROUP_SIZE = 25;
+
+            for (let i = 0; i < list.length; i += GROUP_SIZE) {
+
+                const group = list.slice(i, i + GROUP_SIZE);
+
+                let done = 0;
+
+                group.forEach(item => {
+
+                    if (localStorage.getItem("vocab_" + item)) {
+                        done++;
+                    }
+
+                });
+
+                const rate = done / group.length;
+
+                let level = 0;
+
+                if (rate >= 0.9) {
+                    level = 3;
+                } else if (rate >= 0.6) {
+                    level = 2;
+                } else if (rate > 0) {
+                    level = 1;
+                }
+
+                const cell = document.createElement("div");
+
+                cell.className = "heatCell heat" + level;
+
+                const start = group[0];
+                const end = group[group.length - 1];
+
+                cell.title =
+                    start +
+                    " ～ " +
+                    end +
+                    "\n" +
+                    done +
+                    "/" +
+                    group.length;
+
+                heatmap.appendChild(cell);
+            }
+
+        }
+        draw();
+    </script>
 </body>
 
 </html>
